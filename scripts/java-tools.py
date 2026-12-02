@@ -4,10 +4,12 @@ from pathlib import Path
 from shutil import copyfile, copytree
 import subprocess
 import sys
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
+
+from package import SOURCE_DATE, ZIP_DATE
 
 R8 = "9.5.28"
-JAR_DATE = "2026-06-05T00:00:00Z"
+JAR_DATE = SOURCE_DATE.isoformat()
 
 
 def build_apksigner(source: Path, work: Path, package: Path) -> None:
@@ -126,7 +128,10 @@ def install_r8(release: Path, package: Path) -> None:
         ]
     )
     with ZipFile(libraries / "d8.jar", "w") as launcher_jar:
-        launcher_jar.writestr("META-INF/MANIFEST.MF", manifest)
+        entry = ZipInfo("META-INF/MANIFEST.MF", ZIP_DATE)
+        entry.create_system = 3
+        entry.external_attr = 0o100644 << 16
+        launcher_jar.writestr(entry, manifest)
     for name in ("LICENSE", "LIBRARY-LICENSE", "inputs.json"):
         copyfile(release / name, package / "licenses" / f"r8-{name}")
 
