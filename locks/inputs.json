@@ -1,4 +1,6 @@
 {
+  "version": "36.0.0",
+  "source_epoch": 1749582109,
   "source": {
     "art_build_flags.tar.gz": {
       "license": "Apache-2.0",
@@ -212,15 +214,15 @@
     }
   },
   "tool": {
-    "aosstudio-jdk-21.0.13.1-2-linux-x86_64.tar.gz": {
+    "aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz": {
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
-      "sha256": "38ea3237e496258a103aa482a7733a08bef94572473625d47a2f5a9854948840",
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-linux-x86_64.tar.gz"
+      "sha256": "2fdcd9dbbba6c80dfd9a96422ce6efefa6b84d2dfb04ff01e59e072872afe9d5",
+      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz"
     },
     "aosstudio-r8-9.5.28.tar.gz": {
       "license": "BSD-3-Clause and bundled dependency notices",
-      "sha256": "761da18e0f2bd337f3d5ea67ab91a8f371b37a669372957ed38cfe017dc02598",
-      "url": "https://github.com/aosstudio/r8/releases/download/latest/aosstudio-r8-9.5.28.tar.gz"
+      "sha256": "d78cd4a70703b03d5b2528a8f0ffb928ecb42c89cc18148cc9ebe6463ee577dc",
+      "url": "https://github.com/aosstudio/r8/releases/download/latest/aosstudio-r8-nightly-9.5.28.tar.gz"
     },
     "generate_operator_out.py": {
       "gitiles_text": true,
@@ -240,6 +242,5 @@
       "sha256": "ded3eab76e881c8c18ab9e4ed9e888b1afcac41435913930f88f8188cecb2e8f",
       "url": "https://android.googlesource.com/platform/libcore/+/fff4fcc0cf7f080cf2511cbb57561482b13b218f/NOTICE?format=TEXT"
     }
-  },
-  "version": "36.0.0"
+  }
 }

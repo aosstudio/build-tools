@@ -1,9 +1,22 @@
 """Create an SDK-layout ZIP with normalized per-entry timestamps."""
 
+from datetime import UTC, datetime
+import os
 from pathlib import Path
 from shutil import copyfileobj
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+
+SOURCE_DATE = datetime.fromtimestamp(int(os.environ["SOURCE_DATE_EPOCH"]), UTC)
+ZIP_DATE = (
+    SOURCE_DATE.year,
+    SOURCE_DATE.month,
+    SOURCE_DATE.day,
+    SOURCE_DATE.hour,
+    SOURCE_DATE.minute,
+    SOURCE_DATE.second,
+)
 
 
 def main() -> None:
@@ -12,7 +25,7 @@ def main() -> None:
         for path in sorted((work / "build-tools").rglob("*")):
             if not path.is_file():
                 continue
-            info = ZipInfo(path.relative_to(work).as_posix(), (2026, 6, 5, 0, 0, 0))
+            info = ZipInfo(path.relative_to(work).as_posix(), ZIP_DATE)
             info.compress_type = ZIP_DEFLATED
             info.compress_level = 9
             info.create_system = 3
