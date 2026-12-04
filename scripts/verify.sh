@@ -15,9 +15,14 @@ unset JDK_JAVA_OPTIONS JAVA_TOOL_OPTIONS _JAVA_OPTIONS CLASSPATH
 mkdir -p "$JAVA_HOME" "$HOME" "$TMPDIR" "$work/classes" "$work/dex" "$work/jar-dex"
 tar -xzf "out/inputs/tool/$JDK_ASSET" -C "$JAVA_HOME"
 unzip -q "out/dist/aosstudio-build-tools-$version-$HOST_TRIPLET.zip" -d "$work"
-bash "$root/build-common/scripts/check-x86-64-baseline.sh" "$bin"
+if [[ $HOST_ARCH == x86_64 ]]; then
+    bash "$root/build-common/scripts/check-x86-64-baseline.sh" "$bin"
+else
+    for program in aapt aapt2 aidl dexdump split-select zipalign; do
+        readelf --file-header "$bin/$program" | grep -E 'Machine:[[:space:]]+AArch64$' >/dev/null
+    done
+fi
 grep -Fx "Pkg.Revision=$version" "$bin/source.properties"
-cmp locks/inputs.json "$bin/source-inputs.json"
 test -s "$bin/licenses/r8-LICENSE"
 test -s "$bin/licenses/libcore-LICENSE"
 

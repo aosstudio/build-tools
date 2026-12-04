@@ -132,7 +132,7 @@ def install_r8(release: Path, package: Path) -> None:
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16
         launcher_jar.writestr(entry, manifest)
-    for name in ("LICENSE", "LIBRARY-LICENSE", "inputs.json"):
+    for name in ("LICENSE", "LIBRARY-LICENSE"):
         copyfile(release / name, package / "licenses" / f"r8-{name}")
 
 
