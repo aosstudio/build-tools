@@ -224,8 +224,8 @@
     },
     "aosstudio-r8-9.5.28.tar.gz": {
       "license": "BSD-3-Clause and bundled dependency notices",
-      "sha256": "d78cd4a70703b03d5b2528a8f0ffb928ecb42c89cc18148cc9ebe6463ee577dc",
-      "url": "https://github.com/aosstudio/r8/releases/download/latest/aosstudio-r8-nightly-9.5.28.tar.gz"
+      "sha256": "4be67ba99b4ba04fb27e3d1bc6ca485f8add5ad003182621eca07f4daf424025",
+      "url": "https://github.com/aosstudio/r8/releases/download/latest/aosstudio-r8-9.5.28.tar.gz"
     },
     "generate_operator_out.py": {
       "gitiles_text": true,

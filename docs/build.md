@@ -22,6 +22,6 @@ The [input lock](../locks/inputs.json) records the Android 16 project revisions 
 
 Archive timestamps use the committer timestamp of the locked Android 16.0.0 r1 manifest. The build targets the x86-64 or ARMv8-A baseline and remaps temporary build paths. [Manifest commit](https://android.googlesource.com/platform/manifest/+/2e764235335a27ee8cc8efc16baef4c0f6a5b3fe)
 
-The output is `out/dist/aosstudio-build-tools-36.0.0-<host-triplet>.zip`. Its `build-tools/` directory corresponds to the contents of `<sdk>/build-tools/36.0.0/` after SDK installation. The Java launchers use `JAVA_HOME` when set and `java` on `PATH` otherwise.
+The output is `out/dist/aosstudio-build-tools-36.0.0-<host-triplet>.zip`. Nightly publishes the ZIP under its original filename. Its `build-tools/` directory corresponds to the contents of `<sdk>/build-tools/36.0.0/` after SDK installation. The Java launchers use `JAVA_HOME` when set and `java` on `PATH` otherwise.
 
 Verification extracts that ZIP, compiles and selects a resource split, generates AIDL bindings, builds and reads DEX, shrinks a fixture and retraces its stack, and aligns, signs and verifies an APK. The standalone D8 version in this package is 9.5.28. AGP supplies its own D8 and R8 as part of the plugin.

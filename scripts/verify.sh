@@ -23,7 +23,6 @@ else
     done
 fi
 grep -Fx "Pkg.Revision=$version" "$bin/source.properties"
-cmp locks/inputs.json "$bin/source-inputs.json"
 test -s "$bin/licenses/r8-LICENSE"
 test -s "$bin/licenses/libcore-LICENSE"
 

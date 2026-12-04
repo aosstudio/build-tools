@@ -112,7 +112,6 @@ else
     install -m 0644 /usr/share/doc/bison/COPYING "$licenses/bison"
     install -m 0644 /usr/share/doc/flex/COPYING "$licenses/flex"
 fi
-install -m 0644 locks/inputs.json "$package/source-inputs.json"
 printf 'Pkg.UserSrc=false\nPkg.Revision=%s\n' "$version" > "$package/source.properties"
 "$python" scripts/package.py "$work" "$work/$name.zip"
 mv -- "$work/$name.zip" "$root/out/dist/$name.zip"
