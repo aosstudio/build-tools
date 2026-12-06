@@ -10,12 +10,27 @@ include(legacy-sources.cmake)
 include(dexdump-sources.cmake)
 
 find_package(Threads REQUIRED)
-set(ZLIB_USE_STATIC_LIBS ON)
-set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
-find_package(ZLIB REQUIRED)
-find_package(PNG REQUIRED)
-find_package(EXPAT REQUIRED)
-unset(CMAKE_FIND_LIBRARY_SUFFIXES)
+if(APPLE)
+    find_package(ZLIB REQUIRED)
+    find_package(EXPAT REQUIRED)
+    set(PNG_SHARED OFF)
+    set(PNG_FRAMEWORK OFF)
+    set(PNG_TESTS OFF)
+    set(PNG_TOOLS OFF)
+    add_subdirectory("${PNG_SOURCE_DIR}" libpng-build EXCLUDE_FROM_ALL)
+    add_library(PNG::PNG ALIAS png_static)
+    set(jni_platform darwin)
+    set(dead_strip -Wl,-dead_strip -Wl,-S)
+else()
+    set(ZLIB_USE_STATIC_LIBS ON)
+    set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
+    find_package(ZLIB REQUIRED)
+    find_package(PNG REQUIRED)
+    find_package(EXPAT REQUIRED)
+    unset(CMAKE_FIND_LIBRARY_SUFFIXES)
+    set(jni_platform linux)
+    set(dead_strip -Wl,--gc-sections)
+endif()
 
 set(system ${SOURCE_DIR}/system)
 set(framework ${SOURCE_DIR}/frameworks/base)
@@ -42,7 +57,7 @@ target_include_directories(host_headers INTERFACE
     ${SOURCE_DIR}/frameworks/native/include
     ${SOURCE_DIR}/external/fmtlib/include
     ${SOURCE_DIR}/external/googletest/googletest/include
-    ${JDK_DIR}/include ${JDK_DIR}/include/linux
+    ${JDK_DIR}/include ${JDK_DIR}/include/${jni_platform}
 )
 target_compile_definitions(host_headers INTERFACE
     _FILE_OFFSET_BITS=64 _GNU_SOURCE FMT_HEADER_ONLY STATIC_ANDROIDFW_FOR_TOOLS
@@ -74,12 +89,22 @@ target_link_libraries(split-select PRIVATE aapt_legacy)
 
 set(protobuf_BUILD_TESTS OFF CACHE BOOL "")
 set(protobuf_BUILD_EXAMPLES OFF CACHE BOOL "")
-set(protobuf_BUILD_PROTOC_BINARIES ON CACHE BOOL "")
+if(HOST_PROTOC)
+    set(protobuf_BUILD_PROTOC_BINARIES OFF CACHE BOOL "")
+    add_executable(host_protoc IMPORTED)
+    set_target_properties(host_protoc PROPERTIES IMPORTED_LOCATION "${HOST_PROTOC}")
+    set(protoc host_protoc)
+else()
+    set(protobuf_BUILD_PROTOC_BINARIES ON CACHE BOOL "")
+    set(protoc protobuf::protoc)
+endif()
 set(protobuf_BUILD_SHARED_LIBS OFF CACHE BOOL "")
 set(protobuf_INSTALL OFF CACHE BOOL "")
 add_subdirectory(${SOURCE_DIR}/external/protobuf protobuf-build EXCLUDE_FROM_ALL)
 target_include_directories(libprotobuf PRIVATE ${SOURCE_DIR}/external/protobuf/android)
-target_include_directories(libprotoc PRIVATE ${SOURCE_DIR}/external/protobuf/android)
+if(TARGET libprotoc)
+    target_include_directories(libprotoc PRIVATE ${SOURCE_DIR}/external/protobuf/android)
+endif()
 
 set(protos ${AAPT2})
 list(FILTER protos INCLUDE REGEX "[.]proto$")
@@ -94,8 +119,8 @@ endforeach()
 add_custom_command(
     OUTPUT ${proto_sources}
     COMMAND ${CMAKE_COMMAND} -E make_directory "${proto_output}"
-    COMMAND protobuf::protoc --proto_path=${SOURCE_DIR} "--cpp_out=${proto_output}" ${protos}
-    DEPENDS protobuf::protoc ${protos}
+    COMMAND ${protoc} --proto_path=${SOURCE_DIR} "--cpp_out=${proto_output}" ${protos}
+    DEPENDS ${protoc} ${protos}
     VERBATIM
 )
 add_library(aapt2_protos STATIC ${proto_sources})
@@ -125,9 +150,9 @@ target_compile_definitions(dexdump PRIVATE STATIC_LIB ART_STATIC_LIBARTBASE ART_
     ART_STACK_OVERFLOW_GAP_riscv64=8192 ART_STACK_OVERFLOW_GAP_x86=8192
     ART_STACK_OVERFLOW_GAP_x86_64=8192 ART_BASE_ADDRESS=0x70000000 ART_FRAME_SIZE_LIMIT=1744
 )
-target_link_libraries(dexdump PRIVATE android_host_support dl)
+target_link_libraries(dexdump PRIVATE android_host_support ${CMAKE_DL_LIBS})
 foreach(program IN ITEMS aapt aapt2 split-select dexdump)
-    target_link_options("${program}" PRIVATE -Wl,--gc-sections)
+    target_link_options("${program}" PRIVATE ${dead_strip})
 endforeach()
 
 include(sdk-utilities-sources.cmake)
@@ -154,12 +179,12 @@ target_include_directories(aidl PRIVATE
     "${aidl_source}" "${aidl_source}/include" "${aidl_generated}" "${gtest_source}"
 )
 target_compile_definitions(aidl PRIVATE PLATFORM_SDK_VERSION=36)
-target_link_options(aidl PRIVATE -Wl,--gc-sections)
+target_link_options(aidl PRIVATE ${dead_strip})
 target_link_libraries(aidl PRIVATE android_host_support)
 
 add_executable(zipalign ${ZIPALIGN_SOURCES} ${ZOPFLI_SOURCES})
 target_include_directories(zipalign PRIVATE
     "${SOURCE_DIR}/build/tools/zipalign/include" "${SOURCE_DIR}/external/zopfli/src"
 )
-target_link_options(zipalign PRIVATE -Wl,--gc-sections)
+target_link_options(zipalign PRIVATE ${dead_strip})
 target_link_libraries(zipalign PRIVATE android_host_support)

@@ -8,33 +8,54 @@ python=${PYTHON:-python3}
 jobs=${BUILD_JOBS:-10}
 llvm=${LLVM_ROOT:-/usr}
 cache="$root/out/inputs/tool"
-test "$(uname -s)" = Linux
-test "$(uname -m)" = "$HOST_ARCH"
-filesystem=$(findmnt -n -o FSTYPE -T out)
-case "$filesystem" in
-    tmpfs|ramfs) printf '%s\n' 'Use a disk-backed build directory.' >&2; exit 1 ;;
-esac
-case "$HOST_LIBC" in
-    gnu)
-        cpp_headers="$llvm/lib/llvm-22/include/c++/v1"
-        libdir="$llvm/lib/$HOST_TRIPLET"
-        llvm_ar='llvm-ar-21'
+case "$HOST_OS:$HOST_ARCH" in
+    macos:aarch64|macos:x86_64)
+        [[ $(uname -sm) == 'Darwin arm64' ]]
+        if [[ -z ${DEVELOPER_DIR:-} && -d /Applications/Xcode_$MACOS_XCODE_VERSION.app/Contents/Developer ]]; then
+            export DEVELOPER_DIR=/Applications/Xcode_$MACOS_XCODE_VERSION.app/Contents/Developer
+        fi
+        if [[ $(/usr/bin/xcodebuild -version) != "Xcode $MACOS_XCODE_VERSION"$'\n'"Build version $MACOS_XCODE_BUILD" ]]; then
+            printf 'Select Xcode %s (%s) with DEVELOPER_DIR.\n' "$MACOS_XCODE_VERSION" "$MACOS_XCODE_BUILD" >&2
+            exit 1
+        fi
+        unset TOOLCHAINS
+        export SDKROOT
+        SDKROOT=$(/usr/bin/xcrun --sdk "macosx$MACOS_XCODE_VERSION" --show-sdk-path)
+        cc=/usr/bin/clang
+        cxx=/usr/bin/clang++
         ;;
-    musl)
-        cpp_headers="$llvm/include/c++/v1"
-        libdir="$llvm/lib"
-        llvm_ar="$llvm/lib/llvm21/bin/llvm-ar"
+    linux:aarch64|linux:x86_64)
+        [[ $(uname -sm) == "Linux $HOST_ARCH" ]]
+        filesystem=$(findmnt -n -o FSTYPE -T out)
+        case "$filesystem" in
+            tmpfs|ramfs) printf '%s\n' 'Use a disk-backed build directory.' >&2; exit 1 ;;
+        esac
+        case "$HOST_LIBC" in
+            gnu)
+                cpp_headers="$llvm/lib/llvm-22/include/c++/v1"
+                libdir="$llvm/lib/$HOST_TRIPLET"
+                llvm_ar='llvm-ar-21'
+                ;;
+            musl)
+                cpp_headers="$llvm/include/c++/v1"
+                libdir="$llvm/lib"
+                llvm_ar="$llvm/lib/llvm21/bin/llvm-ar"
+                ;;
+            *) exit 2 ;;
+        esac
+        test -f "$cpp_headers/vector"
+        test -f "$libdir/libc++.a"
+        cc=clang-21
+        cxx=clang++-21
         ;;
     *) exit 2 ;;
 esac
-test -f "$cpp_headers/vector"
-test -f "$libdir/libc++.a"
 version=$("$python" scripts/inputs.py --version)
 name="aosstudio-build-tools-$version-$HOST_TRIPLET"
 umask 022
 work=$(mktemp -d "$root/out/build.XXXXXXXX")
 trap 'if (( $? == 0 )); then rm -rf -- "$work"; else printf "Build files kept at %s\n" "$work" >&2; fi' EXIT
-export LC_ALL=C TZ=UTC TMPDIR="$work/tmp"
+export LC_ALL=C TZ=UTC COPYFILE_DISABLE=1 TMPDIR="$work/tmp"
 SOURCE_DATE_EPOCH=$("$python" scripts/inputs.py --source-epoch)
 export SOURCE_DATE_EPOCH
 export JAVA_HOME="$work/jdk"
@@ -43,7 +64,7 @@ source_dir="$work/source"
 package="$work/build-tools"
 licenses="$package/licenses"
 mkdir -p "$TMPDIR" "$JAVA_HOME" "$source_dir" "$licenses" "$package/lib" \
-    "$work/generated" "$work/runtime" "$root/out/dist"
+    "$work/generated" "$root/out/dist"
 
 "$python" scripts/inputs.py --source "$source_dir"
 tar -xzf "$cache/$JDK_ASSET" -C "$JAVA_HOME"
@@ -61,29 +82,60 @@ generate_operators "$source_dir/art/libartbase" "$work/generated/artbase-operato
     arch/instruction_set.h base/allocator.h base/unix_file/fd_file.h
 generate_operators "$source_dir/art/libdexfile" "$work/generated/dexfile-operators.cc" \
     dex/dex_file.h dex/dex_file_layout.h dex/dex_instruction.h dex/dex_instruction_utils.h dex/invoke_type.h
-patch --batch --fuzz=0 -p1 -d "$source_dir/system/libbase" -i "$root/native/const-properties-comparator.patch"
-
-(
-    cd "$work/runtime"
-    printf 'CREATE libc++.a\nADDLIB %s/libunwind.a\nADDLIB %s/libc++abi.a\nADDLIB %s/libc++.a\nSAVE\nEND\n' \
-        "$libdir" "$libdir" "$libdir" | "$llvm_ar" -M
-)
-case "$HOST_ARCH" in
-    x86_64) baseline=-march=x86-64 ;;
-    aarch64) baseline=-march=armv8-a ;;
-    *) exit 2 ;;
-esac
-native_flags="$baseline -ffile-prefix-map=$work=/build"
-if [[ $HOST_LIBC == musl ]]; then
-    native_flags+=' -D_LARGEFILE64_SOURCE'
+patch -f -F 0 -p1 -d "$source_dir/system/libbase" -i "$root/native/const-properties-comparator.patch"
+if [[ $HOST_OS == macos ]]; then
+    patch -f -F 0 -p1 -d "$source_dir/system/tools/aidl" -i "$root/native/aidl-macos-format.patch"
 fi
-cmake -S native -B "$work/native" -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-21 -DCMAKE_CXX_COMPILER=clang++-21 \
-    "-DCMAKE_C_FLAGS=$native_flags" \
-    "-DCMAKE_CXX_FLAGS=$native_flags -stdlib=libc++ -nostdinc++ -Wno-unused-command-line-argument -isystem \"$cpp_headers\"" \
-    "-DCMAKE_EXE_LINKER_FLAGS=-L\"$work/runtime\" -static-libstdc++ -Wl,-z,now" \
-    -DCMAKE_CXX_FLAGS_RELEASE='-O2 -DNDEBUG' \
+
+native_flags="-ffile-prefix-map=$work=/build"
+if [[ $HOST_OS == macos ]]; then
+    tar -xzf "$cache/libpng-1.6.59.tar.gz" -C "$work"
+    cmake_flags=(
+        "-DCMAKE_OSX_SYSROOT=$SDKROOT"
+        "-DCMAKE_OSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET"
+        "-DCMAKE_C_FLAGS=$native_flags"
+        "-DCMAKE_CXX_FLAGS=$native_flags"
+        "-DZLIB_LIBRARY=$SDKROOT/usr/lib/libz.tbd"
+        "-DZLIB_INCLUDE_DIR=$SDKROOT/usr/include"
+        "-DEXPAT_LIBRARY=$SDKROOT/usr/lib/libexpat.tbd"
+        "-DEXPAT_INCLUDE_DIR=$SDKROOT/usr/include"
+        "-DPNG_SOURCE_DIR=$work/libpng-1.6.59"
+    )
+else
+    mkdir "$work/runtime"
+    (
+        cd "$work/runtime"
+        printf 'CREATE libc++.a\nADDLIB %s/libunwind.a\nADDLIB %s/libc++abi.a\nADDLIB %s/libc++.a\nSAVE\nEND\n' \
+            "$libdir" "$libdir" "$libdir" | "$llvm_ar" -M
+    )
+    case "$HOST_ARCH" in
+        x86_64) baseline=-march=x86-64 ;;
+        aarch64) baseline=-march=armv8-a ;;
+    esac
+    native_flags="$baseline $native_flags"
+    if [[ $HOST_LIBC == musl ]]; then
+        native_flags+=' -D_LARGEFILE64_SOURCE'
+    fi
+    cmake_flags=(
+        "-DCMAKE_C_FLAGS=$native_flags"
+        "-DCMAKE_CXX_FLAGS=$native_flags -stdlib=libc++ -nostdinc++ -Wno-unused-command-line-argument -isystem \"$cpp_headers\""
+        "-DCMAKE_EXE_LINKER_FLAGS=-L\"$work/runtime\" -static-libstdc++ -Wl,-z,now"
+    )
+fi
+cmake_flags+=(
+    -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_C_COMPILER=$cc" "-DCMAKE_CXX_COMPILER=$cxx"
+    -DCMAKE_CXX_FLAGS_RELEASE='-O2 -DNDEBUG'
     "-DSOURCE_DIR=$source_dir" "-DGENERATED_DIR=$work/generated" "-DJDK_DIR=$JAVA_HOME"
+)
+if [[ $HOST_OS == macos ]]; then
+    if [[ $HOST_ARCH == x86_64 ]]; then
+        cmake -S native -B "$work/native-protoc" "${cmake_flags[@]}" -DCMAKE_OSX_ARCHITECTURES=arm64
+        cmake --build "$work/native-protoc" --parallel "$jobs" --target protoc
+        cmake_flags+=("-DHOST_PROTOC=$work/native-protoc/protobuf-build/protoc")
+    fi
+    cmake_flags+=("-DCMAKE_OSX_ARCHITECTURES=$MACOS_ARCH")
+fi
+cmake -S native -B "$work/native" "${cmake_flags[@]}"
 native=(aapt aapt2 aidl dexdump split-select zipalign)
 cmake --build "$work/native" --parallel "$jobs" --target "${native[@]}"
 for program in "${native[@]}"; do
@@ -100,7 +152,11 @@ for project in external/{abseil-cpp,fmtlib,googletest,protobuf,protobuf/third_pa
         install -m 0644 "$notice" "$licenses/${project//\//-}-${notice##*/}"
     done
 done
-if [[ $HOST_LIBC == gnu ]]; then
+if [[ $HOST_OS == macos ]]; then
+    install -m 0644 "$work/libpng-1.6.59/LICENSE" "$licenses/libpng"
+    bison_bin=$(command -v bison)
+    install -m 0644 "${bison_bin%/*}/../share/doc/bison/COPYING" "$licenses/bison"
+elif [[ $HOST_LIBC == gnu ]]; then
     for library in libc++-22-dev libc++abi-22-dev libunwind-22-dev; do
         install -m 0644 "$llvm/share/doc/$library/copyright" "$licenses/$library"
     done

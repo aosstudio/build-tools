@@ -2,12 +2,16 @@
 
 AOSStudio Build Tools provides the SDK Build Tools 36.0.0 commands for compiling resources, converting bytecode, and aligning and signing APKs.
 
-## Linux build targets
+## Build targets
 
 - `x86_64-linux-gnu`
 - `x86_64-linux-musl`
 - `aarch64-linux-gnu`
 - `aarch64-linux-musl`
+- `aarch64-macos`
+- `x86_64-macos`
+
+The macOS packages support macOS 12 or later. See the [build guide](docs/build.md) for prerequisites and commands.
 
 ## License
 
