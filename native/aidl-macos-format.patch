@@ -1,0 +1,215 @@
+Copyright (C) The Android Open Source Project
+SPDX-License-Identifier: Apache-2.0
+
+Use the vendored fmt headers to build AIDL for macOS 12. Apple libc++
+instantiates floating-point to_chars from std::format even for text.
+https://github.com/llvm/llvm-project/issues/125353
+
+--- a/aidl_to_cpp_common.cpp
++++ b/aidl_to_cpp_common.cpp
+@@ -18,7 +18,7 @@
+ #include <android-base/stringprintf.h>
+ #include <android-base/strings.h>
+ 
+-#include <format>
++#include <fmt/format.h>
+ #include <limits>
+ #include <set>
+ 
+@@ -370,7 +370,7 @@
+   return (_lhs == _rhs) ? 0 : (_lhs < _rhs) ? -1 : 1;
+ }}
+ )--";
+-    out << std::format(tmpl, name, min_tag, max_tag);
++    out << fmt::format(tmpl, name, min_tag, max_tag);
+     for (const auto& op : operators) {
+       out << "inline bool operator" << op << "(const " << name << "&_rhs) const {\n";
+       out << "  return _cmp(*this, _rhs) " << op << " 0;\n";
+@@ -408,7 +408,7 @@
+   }
+   // Delegate other ops to < and == for *this, which lets a custom parcelable
+   // to be used with structured parcelables without implementation all operations.
+-  out << std::format(R"--(inline bool operator!=(const {0}& _rhs) const {{
++  out << fmt::format(R"--(inline bool operator!=(const {0}& _rhs) const {{
+   return !(*this == _rhs);
+ }}
+ inline bool operator>(const {0}& _rhs) const {{
+@@ -730,7 +730,7 @@
+   get<_Tag>() = std::forward<_Type>(_arg);
+ }}
+ )--";
+-    out << std::format(tmpl, name, typelist);
++    out << fmt::format(tmpl, name, typelist);
+   } else {
+     AIDL_FATAL_IF(decl.GetFields().empty(), decl) << "Union '" << name << "' is empty.";
+     const auto& first_field = decl.GetFields()[0];
+@@ -788,7 +788,7 @@
+ }}
+ 
+ )--";
+-    out << std::format(tmpl, name, default_name, default_value, typelist);
++    out << fmt::format(tmpl, name, default_name, default_value, typelist);
+   }
+ }
+ 
+@@ -802,41 +802,41 @@
+   const string status = "_aidl_ret_status";
+ 
+   auto read_var = [&](const string& var, const AidlTypeSpecifier& type) {
+-    out << std::format("{} {};\n", name_of(type, typenames), var);
+-    out << std::format("if (({} = ", status);
++    out << fmt::format("{} {};\n", name_of(type, typenames), var);
++    out << fmt::format("if (({} = ", status);
+     ctx.read_func(out, var, type);
+-    out << std::format(") != {}) return {};\n", ctx.status_ok, status);
++    out << fmt::format(") != {}) return {};\n", ctx.status_ok, status);
+   };
+ 
+-  out << std::format("{} {};\n", ctx.status_type, status);
++  out << fmt::format("{} {};\n", ctx.status_type, status);
+   read_var(tag, *tag_type);
+-  out << std::format("switch (static_cast<Tag>({})) {{\n", tag);
++  out << fmt::format("switch (static_cast<Tag>({})) {{\n", tag);
+   for (const auto& variable : decl.GetFields()) {
+-    out << std::format("case {}: {{\n", variable->GetName());
++    out << fmt::format("case {}: {{\n", variable->GetName());
+     out.Indent();
+     if (variable->IsNew()) {
+-      out << std::format("if (true) return {};\n", ctx.status_bad);
++      out << fmt::format("if (true) return {};\n", ctx.status_bad);
+     }
+     const auto& type = variable->GetType();
+     read_var(value, type);
+-    out << std::format("if constexpr (std::is_trivially_copyable_v<{}>) {{\n",
++    out << fmt::format("if constexpr (std::is_trivially_copyable_v<{}>) {{\n",
+                        name_of(type, typenames));
+     out.Indent();
+-    out << std::format("set<{}>({});\n", variable->GetName(), value);
++    out << fmt::format("set<{}>({});\n", variable->GetName(), value);
+     out.Dedent();
+     out << "} else {\n";
+     out.Indent();
+     // Even when the `if constexpr` is false, the compiler runs the tidy check for the
+     // next line, which doesn't make sense. Silence the check for the unreachable code.
+     out << "// NOLINTNEXTLINE(performance-move-const-arg)\n";
+-    out << std::format("set<{}>(std::move({}));\n", variable->GetName(), value);
++    out << fmt::format("set<{}>(std::move({}));\n", variable->GetName(), value);
+     out.Dedent();
+     out << "}\n";
+-    out << std::format("return {}; }}\n", ctx.status_ok);
++    out << fmt::format("return {}; }}\n", ctx.status_ok);
+     out.Dedent();
+   }
+   out << "}\n";
+-  out << std::format("return {};\n", ctx.status_bad);
++  out << fmt::format("return {};\n", ctx.status_bad);
+ }
+ 
+ void UnionWriter::WriteToParcel(CodeWriter& out, const ParcelWriterContext& ctx) const {
+@@ -848,10 +848,10 @@
+   const string value = "_aidl_value";
+   const string status = "_aidl_ret_status";
+ 
+-  out << std::format("{} {} = ", ctx.status_type, status);
++  out << fmt::format("{} {} = ", ctx.status_type, status);
+   ctx.write_func(out, "static_cast<int32_t>(getTag())", *tag_type);
+   out << ";\n";
+-  out << std::format("if ({} != {}) return {};\n", status, ctx.status_ok, status);
++  out << fmt::format("if ({} != {}) return {};\n", status, ctx.status_ok, status);
+   out << "switch (getTag()) {\n";
+   for (const auto& variable : decl.GetFields()) {
+     if (variable->IsDeprecated()) {
+@@ -859,9 +859,9 @@
+       out << "#pragma clang diagnostic ignored \"-Wdeprecated-declarations\"\n";
+     }
+     if (variable->IsNew()) {
+-      out << std::format("case {}: return true ? {} : ", variable->GetName(), ctx.status_bad);
++      out << fmt::format("case {}: return true ? {} : ", variable->GetName(), ctx.status_bad);
+     } else {
+-      out << std::format("case {}: return ", variable->GetName());
++      out << fmt::format("case {}: return ", variable->GetName());
+     }
+     ctx.write_func(out, "get<" + variable->GetName() + ">()", variable->GetType());
+     out << ";\n";
+--- a/generate_cpp.cpp
++++ b/generate_cpp.cpp
+@@ -17,10 +17,10 @@
+ #include "generate_cpp.h"
+ #include "aidl.h"
+ 
++#include <fmt/format.h>
+ #include <algorithm>
+ #include <cctype>
+ #include <cstring>
+-#include <format>
+ #include <memory>
+ #include <set>
+ #include <string>
+@@ -719,11 +719,11 @@
+   EnterNamespace(out, interface);
+ 
+   if (auto parent = interface.GetParentType(); parent) {
+-    out << std::format("DO_NOT_DIRECTLY_USE_ME_IMPLEMENT_META_NESTED_INTERFACE({}, {}, \"{}\")\n",
++    out << fmt::format("DO_NOT_DIRECTLY_USE_ME_IMPLEMENT_META_NESTED_INTERFACE({}, {}, \"{}\")\n",
+                        GetQualifiedName(*parent, ClassNames::MAYBE_INTERFACE),
+                        ClassName(interface, ClassNames::BASE), interface.GetDescriptor());
+   } else {
+-    out << std::format("DO_NOT_DIRECTLY_USE_ME_IMPLEMENT_META_INTERFACE({}, \"{}\")\n",
++    out << fmt::format("DO_NOT_DIRECTLY_USE_ME_IMPLEMENT_META_INTERFACE({}, \"{}\")\n",
+                        ClassName(interface, ClassNames::BASE), interface.GetDescriptor());
+   }
+ 
+@@ -855,7 +855,7 @@
+         << ";\n";
+   }
+   out << "explicit " << bn_name << "();\n";
+-  out << std::format("{} onTransact(uint32_t {}, const {}& {}, {}* {}, uint32_t {}) override;\n",
++  out << fmt::format("{} onTransact(uint32_t {}, const {}& {}, {}* {}, uint32_t {}) override;\n",
+                      kAndroidStatusLiteral, kCodeVarName, kAndroidParcelLiteral, kDataVarName,
+                      kAndroidParcelLiteral, kReplyVarName, kFlagsVarName);
+   if (options.Version() > 0) {
+@@ -1189,12 +1189,12 @@
+       .status_bad = kAndroidStatusBadValue,
+       .read_func =
+           [&](CodeWriter& out, const string& var, const AidlTypeSpecifier& type) {
+-            out << std::format("{}->{}({})", kParcelVarName, ParcelReadMethodOf(type, typenames),
++            out << fmt::format("{}->{}({})", kParcelVarName, ParcelReadMethodOf(type, typenames),
+                                ParcelReadCastOf(type, typenames, "&" + var));
+           },
+       .write_func =
+           [&](CodeWriter& out, const string& value, const AidlTypeSpecifier& type) {
+-            out << std::format("{}->{}({})", kParcelVarName, ParcelWriteMethodOf(type, typenames),
++            out << fmt::format("{}->{}({})", kParcelVarName, ParcelWriteMethodOf(type, typenames),
+                                ParcelWriteCastOf(type, typenames, value));
+           },
+   };
+--- a/generate_java.cpp
++++ b/generate_java.cpp
+@@ -20,8 +20,8 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
++#include <fmt/format.h>
+ #include <algorithm>
+-#include <format>
+ #include <map>
+ #include <memory>
+ #include <optional>
+@@ -634,7 +634,7 @@
+   for (const auto& enumerator : enum_decl.GetEnumerators()) {
+     out << GenerateComments(*enumerator);
+     out << GenerateAnnotations(*enumerator);
+-    out << std::format("public static final {} {} = {};\n", raw_type, enumerator->GetName(),
++    out << fmt::format("public static final {} {} = {};\n", raw_type, enumerator->GetName(),
+                        enumerator->ValueString(backing_type, ConstantValueDecorator));
+   }
+   if (enum_decl.JavaDerive("toString")) {
+@@ -649,7 +649,7 @@
+     out << "return " << boxing_type << ".toString(_aidl_v);\n";
+     out.Dedent();
+     out << "}\n";
+-    out << std::format(R"(static String arrayToString(Object _aidl_v) {{
++    out << fmt::format(R"(static String arrayToString(Object _aidl_v) {{
+   if (_aidl_v == null) return "null";
+   Class<?> _aidl_cls = _aidl_v.getClass();
+   if (!_aidl_cls.isArray()) throw new IllegalArgumentException("not an array: " + _aidl_v);

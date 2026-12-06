@@ -163,8 +163,10 @@ set(ANDROID_UTILS
     ${SOURCE_DIR}/system/core/libutils/Timers.cpp
     ${SOURCE_DIR}/system/core/libutils/Tokenizer.cpp
     ${SOURCE_DIR}/system/core/libutils/misc.cpp
-    ${SOURCE_DIR}/system/core/libutils/Looper.cpp
 )
+if(NOT APPLE)
+    list(APPEND ANDROID_UTILS ${SOURCE_DIR}/system/core/libutils/Looper.cpp)
+endif()
 set(ANDROID_UTILS_BINDER
     ${SOURCE_DIR}/system/core/libutils/binder/Errors.cpp
     ${SOURCE_DIR}/system/core/libutils/binder/RefBase.cpp
@@ -183,8 +185,14 @@ set(ANDROID_CUTILS
     ${SOURCE_DIR}/system/core/libcutils/properties.cpp
     ${SOURCE_DIR}/system/core/libcutils/record_stream.cpp
     ${SOURCE_DIR}/system/core/libcutils/strlcpy.c
-    ${SOURCE_DIR}/system/core/libcutils/canned_fs_config.cpp
-    ${SOURCE_DIR}/system/core/libcutils/fs_config.cpp
+)
+if(NOT APPLE)
+    list(APPEND ANDROID_CUTILS
+        ${SOURCE_DIR}/system/core/libcutils/canned_fs_config.cpp
+        ${SOURCE_DIR}/system/core/libcutils/fs_config.cpp
+    )
+endif()
+list(APPEND ANDROID_CUTILS
     ${SOURCE_DIR}/system/core/libcutils/trace-host.cpp
     ${SOURCE_DIR}/system/core/libcutils/ashmem-host.cpp
     ${SOURCE_DIR}/system/core/libcutils/fs.cpp

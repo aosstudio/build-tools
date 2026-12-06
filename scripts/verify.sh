@@ -15,16 +15,24 @@ unset JDK_JAVA_OPTIONS JAVA_TOOL_OPTIONS _JAVA_OPTIONS CLASSPATH
 mkdir -p "$JAVA_HOME" "$HOME" "$TMPDIR" "$work/classes" "$work/dex" "$work/jar-dex"
 tar -xzf "out/inputs/tool/$JDK_ASSET" -C "$JAVA_HOME"
 unzip -q "out/dist/aosstudio-build-tools-$version-$HOST_TRIPLET.zip" -d "$work"
-if [[ $HOST_ARCH == x86_64 ]]; then
+native=(aapt aapt2 aidl dexdump split-select zipalign)
+if [[ $HOST_OS == macos ]]; then
+    bash "$root/build-common/scripts/check-macho.sh" "$MACOS_ARCH" "$MACOSX_DEPLOYMENT_TARGET" "${native[@]/#/$bin/}"
+elif [[ $HOST_ARCH == x86_64 ]]; then
     bash "$root/build-common/scripts/check-x86-64-baseline.sh" "$bin"
 else
-    for program in aapt aapt2 aidl dexdump split-select zipalign; do
+    for program in "${native[@]}"; do
         readelf --file-header "$bin/$program" | grep -E 'Machine:[[:space:]]+AArch64$' >/dev/null
     done
 fi
 grep -Fx "Pkg.Revision=$version" "$bin/source.properties"
 test -s "$bin/licenses/r8-LICENSE"
 test -s "$bin/licenses/libcore-LICENSE"
+if [[ $HOST_OS == macos && $MACOS_ARCH == x86_64 && $(uname -m) == arm64 ]] &&
+        ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+    printf '%s\n' 'Verified x86-64 Mach-O files. Runtime checks require an Intel Mac or Rosetta.'
+    exit 0
+fi
 
 javac --release 11 -d "$work/classes" tests/R8Smoke.java
 jar --create --file "$work/input.jar" -C "$work/classes" .
