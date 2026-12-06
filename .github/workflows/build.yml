@@ -13,6 +13,9 @@ defaults:
 jobs:
   build:
     name: Build ${{ matrix.arch }}-linux-${{ matrix.libc }}
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -58,6 +61,10 @@ jobs:
           persist-credentials: false
           submodules: true
 
+      - uses: ./build-common/actions/setup-oras
+        id: oras
+        continue-on-error: true
+
       - name: Install Debian build dependencies
         if: matrix.libc == 'gnu'
         run: |
@@ -74,11 +81,22 @@ jobs:
         if: matrix.arch == 'aarch64' && matrix.libc == 'musl'
         env:
           IMAGE: ${{ matrix.image }}
+          ORAS_SETUP_OUTCOME: ${{ steps.oras.outcome }}
         run: |
+          registry_config="${DOCKER_CONFIG:-$HOME/.docker}/config.json"
+          cache_args=()
+          if [[ $ORAS_SETUP_OUTCOME == success && -r $registry_config ]]; then
+            cache_args=(
+              --volume "$(command -v oras):/usr/local/bin/oras:ro"
+              --volume "$registry_config:/run/download-registry.json:ro"
+              --env BUILD_COMMON_DOWNLOAD_REGISTRY_CONFIG=/run/download-registry.json
+              --env GITHUB_REPOSITORY
+            )
+          fi
           docker run --detach --name build-tools-build \
             --volume "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" --workdir "$GITHUB_WORKSPACE" \
             --env HOST_ARCH --env HOST_LIBC \
-            "$IMAGE" tail -f /dev/null
+            "${cache_args[@]}" "$IMAGE" tail -f /dev/null
           docker exec build-tools-build sh scripts/install-alpine-deps.sh
 
       - name: Build SDK Build Tools
