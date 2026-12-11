@@ -30,13 +30,23 @@ gmake build verify HOST_ARCH=x86_64
 
 Both targets use the locked ARM64 JDK. The Intel build also compiles a native ARM64 `protoc` from the locked source to generate code before compiling the Intel binaries. Both packages target macOS 12. Verification checks the architecture and deployment target of all six Mach-O executables. The Intel runtime checks require Rosetta on Apple Silicon.
 
+## Windows
+
+Build on Windows x64 or ARM64 with LLVM-MinGW 23.1.7, Python 3.13 or newer, CMake and Ninja. Use an MSYS-compatible Bash with GNU Make, flock, patch, tar and unzip available. On Windows ARM64, the build runs the pinned x64 Protobuf compiler through Windows 11 emulation.
+
+```sh
+make build verify PYTHON=python LLVM_ROOT=/c/tools/llvm-mingw
+```
+
+The Windows package contains six native executables and batch launchers for the Java tools.
+
 ## Inputs and packaging
 
 The `fetch` target prepares the locked inputs separately. The repository's `out/` directory holds the source archives, work directories and output ZIP. Set `BUILD_JOBS` to adjust parallelism. On Linux, set `LLVM_ROOT` to the extracted `usr` prefix when the libc++ development packages are installed outside the system prefix.
 
 The [input lock](../locks/inputs.json) records the Android 16 project revisions and the AOSStudio JDK and standalone R8 Release assets. The build compiles the six native tools, builds apksigner and the lambda stubs, and assembles D8, R8 and Retrace using the published R8 9.5.28 JARs. Review new Nightly assets before updating their pinned digests.
 
-Archive timestamps use the committer timestamp of the locked Android 16.0.0 r1 manifest. Linux builds target the x86-64 or ARMv8-A baseline. Builds on both platforms remap temporary build paths. [Manifest commit](https://android.googlesource.com/platform/manifest/+/2e764235335a27ee8cc8efc16baef4c0f6a5b3fe)
+Archive timestamps use the committer timestamp of the locked Android 16.0.0 r1 manifest. Linux builds target the x86-64 or ARMv8-A baseline. Native builds remap temporary build paths. [Manifest commit](https://android.googlesource.com/platform/manifest/+/2e764235335a27ee8cc8efc16baef4c0f6a5b3fe)
 
 The output is `out/dist/aosstudio-build-tools-36.0.0-<host-triplet>.zip`. Nightly publishes the ZIP under its original filename. Its `build-tools/` directory corresponds to the contents of `<sdk>/build-tools/36.0.0/` after SDK installation. The Java launchers use `JAVA_HOME` when set and `java` on `PATH` otherwise.
 

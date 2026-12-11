@@ -1,0 +1,28 @@
+Compare absolute Windows paths when checking the input's import directory.
+The argument and the import directory can use different separators or case.
+
+--- a/aidl.cpp
++++ b/aidl.cpp
+@@ -141,15 +141,13 @@
+     // follows the import path: `package.name`.
+     // This is not used when the user has specified the exact output file path though.
+     if (options.OutputFile().empty()) {
+-      std::string_view basedir(filename);
+-      basedir.remove_suffix(expected.length());
+-      if (basedir.empty()) {
+-        basedir = "./";
+-      }
+-      const std::set<std::string>& i = options.ImportDirs();
+-      if (std::find_if(i.begin(), i.end(), [&basedir](const std::string& i) {
+-            return basedir == i;
+-      }) == i.end()) {
++      const std::string basedir = fn.substr(0, fn.size() - expected.size());
++      const std::set<std::string> &i = options.ImportDirs();
++      if (std::find_if(i.begin(), i.end(), [&basedir](const std::string &i) {
++            std::string absolute_dir;
++            return IoDelegate::GetAbsolutePath(i, &absolute_dir) &&
++                   strcasecmp(basedir.c_str(), absolute_dir.c_str()) == 0;
++          }) == i.end()) {
+         AIDL_ERROR(defined_type) << "directory " << basedir << " is not found in any of the import paths:\n - " <<
+           base::Join(options.ImportDirs(), "\n - ");
+         return false;

@@ -8,6 +8,7 @@ python=${PYTHON:-python3}
 jobs=${BUILD_JOBS:-10}
 llvm=${LLVM_ROOT:-/usr}
 cache="$root/out/inputs/tool"
+exe=
 case "$HOST_OS:$HOST_ARCH" in
     macos:aarch64|macos:x86_64)
         [[ $(uname -sm) == 'Darwin arm64' ]]
@@ -48,6 +49,13 @@ case "$HOST_OS:$HOST_ARCH" in
         cc=clang-21
         cxx=clang++-21
         ;;
+    windows:aarch64|windows:x86_64)
+        exe=.exe
+        export PATH="$llvm/bin:$PATH"
+        cc=$(cygpath -am "$(command -v clang.exe)")
+        cxx=$(cygpath -am "$(command -v clang++.exe)")
+        [[ $("$cc" -dumpmachine) == "$HOST_ARCH"-w64-windows-gnu ]]
+        ;;
     *) exit 2 ;;
 esac
 version=$("$python" scripts/inputs.py --version)
@@ -85,9 +93,15 @@ generate_operators "$source_dir/art/libdexfile" "$work/generated/dexfile-operato
 patch -f -F 0 -p1 -d "$source_dir/system/libbase" -i "$root/native/const-properties-comparator.patch"
 if [[ $HOST_OS == macos ]]; then
     patch -f -F 0 -p1 -d "$source_dir/system/tools/aidl" -i "$root/native/aidl-macos-format.patch"
+elif [[ $HOST_OS == windows ]]; then
+    patch -f -F 0 -p1 -d "$source_dir/art" -i "$root/native/dexdump-windows-macros.patch"
+    patch -f -F 0 -p1 -d "$source_dir/system/tools/aidl" -i "$root/native/aidl-windows-import-paths.patch"
 fi
 
 native_flags="-ffile-prefix-map=$work=/build"
+cmake_source=$source_dir
+cmake_generated="$work/generated"
+cmake_jdk=$JAVA_HOME
 if [[ $HOST_OS == macos ]]; then
     tar -xzf "$cache/libpng-1.6.59.tar.gz" -C "$work"
     cmake_flags=(
@@ -100,6 +114,25 @@ if [[ $HOST_OS == macos ]]; then
         "-DEXPAT_LIBRARY=$SDKROOT/usr/lib/libexpat.tbd"
         "-DEXPAT_INCLUDE_DIR=$SDKROOT/usr/include"
         "-DPNG_SOURCE_DIR=$work/libpng-1.6.59"
+    )
+elif [[ $HOST_OS == windows ]]; then
+    bash scripts/windows-deps.sh "$work" "$cache" "$licenses" "$jobs" "$cc" "$cxx"
+    unzip -q "$cache/win_flex_bison-2.5.25.zip" -d "$work/winflex"
+    cmake_source=$(cygpath -am "$source_dir")
+    cmake_generated=$(cygpath -am "$work/generated")
+    cmake_jdk=$(cygpath -am "$JAVA_HOME")
+    win_work=$(cygpath -am "$work")
+    native_flags="-ffile-prefix-map=$win_work=/build"
+    cmake_flags=(
+        "-DCMAKE_C_FLAGS=$native_flags"
+        "-DCMAKE_CXX_FLAGS=$native_flags"
+        "-DCMAKE_PREFIX_PATH=$win_work/deps"
+        "-DZLIB_LIBRARY=$win_work/deps/lib/libzs.a"
+        "-DZLIB_INCLUDE_DIR=$win_work/deps/include"
+        "-DBISON_EXECUTABLE=$win_work/winflex/win_bison.exe"
+        "-DFLEX_EXECUTABLE=$win_work/winflex/win_flex.exe"
+        "-DFLEX_INCLUDE_DIR=$win_work/winflex"
+        "-DHOST_PROTOC=$(cygpath -am "$cache/protoc-3.21.12-windows-x86_64.exe")"
     )
 else
     mkdir "$work/runtime"
@@ -125,7 +158,7 @@ fi
 cmake_flags+=(
     -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_C_COMPILER=$cc" "-DCMAKE_CXX_COMPILER=$cxx"
     -DCMAKE_CXX_FLAGS_RELEASE='-O2 -DNDEBUG'
-    "-DSOURCE_DIR=$source_dir" "-DGENERATED_DIR=$work/generated" "-DJDK_DIR=$JAVA_HOME"
+    "-DSOURCE_DIR=$cmake_source" "-DGENERATED_DIR=$cmake_generated" "-DJDK_DIR=$cmake_jdk"
 )
 if [[ $HOST_OS == macos ]]; then
     if [[ $HOST_ARCH == x86_64 ]]; then
@@ -139,7 +172,7 @@ cmake -S native -B "$work/native" "${cmake_flags[@]}"
 native=(aapt aapt2 aidl dexdump split-select zipalign)
 cmake --build "$work/native" --parallel "$jobs" --target "${native[@]}"
 for program in "${native[@]}"; do
-    install -m 0755 "$work/native/$program" "$package/$program"
+    install -m 0755 "$work/native/$program$exe" "$package/$program$exe"
 done
 
 install -m 0644 "$source_dir/tools/apksig/LICENSE" "$licenses/AOSP"
@@ -156,6 +189,10 @@ if [[ $HOST_OS == macos ]]; then
     install -m 0644 "$work/libpng-1.6.59/LICENSE" "$licenses/libpng"
     bison_bin=$(command -v bison)
     install -m 0644 "${bison_bin%/*}/../share/doc/bison/COPYING" "$licenses/bison"
+elif [[ $HOST_OS == windows ]]; then
+    install -m 0644 "$cache/winflexbison-2.5.25-COPYING" "$licenses/bison"
+    llvm_root=$(cd -- "$(dirname -- "$cc")/.." && pwd)
+    install -m 0644 "$llvm_root/LICENSE.TXT" "$licenses/llvm-mingw"
 elif [[ $HOST_LIBC == gnu ]]; then
     for library in libc++-22-dev libc++abi-22-dev libunwind-22-dev; do
         install -m 0644 "$llvm/share/doc/$library/copyright" "$licenses/$library"

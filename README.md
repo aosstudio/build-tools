@@ -10,8 +10,10 @@ AOSStudio Build Tools provides the SDK Build Tools 36.0.0 commands for compiling
 - `aarch64-linux-musl`
 - `aarch64-macos`
 - `x86_64-macos`
+- `x86_64-windows`
+- `aarch64-windows`
 
-The macOS packages support macOS 12 or later. See the [build guide](docs/build.md) for prerequisites and commands.
+The macOS packages support macOS 12 or later. The Windows builds target Windows 10 or later. See the [build guide](docs/build.md) for prerequisites and commands.
 
 ## License
 
