@@ -30,6 +30,13 @@ set(ART_BASE
     ${SOURCE_DIR}/art/libartbase/base/globals_unix.cc
     ${SOURCE_DIR}/art/libartbase/base/mem_map_unix.cc
 )
+if(WIN32)
+    list(REMOVE_ITEM ART_BASE
+        ${SOURCE_DIR}/art/libartbase/base/globals_unix.cc
+        ${SOURCE_DIR}/art/libartbase/base/mem_map_unix.cc
+    )
+    list(APPEND ART_BASE ${SOURCE_DIR}/art/libartbase/base/mem_map_windows.cc)
+endif()
 set(ART_DEX
     ${SOURCE_DIR}/art/libdexfile/dex/compact_dex_file.cc
     ${SOURCE_DIR}/art/libdexfile/dex/compact_offset_table.cc

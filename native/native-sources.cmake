@@ -164,7 +164,7 @@ set(ANDROID_UTILS
     ${SOURCE_DIR}/system/core/libutils/Tokenizer.cpp
     ${SOURCE_DIR}/system/core/libutils/misc.cpp
 )
-if(NOT APPLE)
+if(NOT APPLE AND NOT WIN32)
     list(APPEND ANDROID_UTILS ${SOURCE_DIR}/system/core/libutils/Looper.cpp)
 endif()
 set(ANDROID_UTILS_BINDER
@@ -186,7 +186,7 @@ set(ANDROID_CUTILS
     ${SOURCE_DIR}/system/core/libcutils/record_stream.cpp
     ${SOURCE_DIR}/system/core/libcutils/strlcpy.c
 )
-if(NOT APPLE)
+if(NOT APPLE AND NOT WIN32)
     list(APPEND ANDROID_CUTILS
         ${SOURCE_DIR}/system/core/libcutils/canned_fs_config.cpp
         ${SOURCE_DIR}/system/core/libcutils/fs_config.cpp
@@ -213,3 +213,20 @@ set(ANDROID_ZIP
     ${SOURCE_DIR}/system/libziparchive/zip_error.cpp
     ${SOURCE_DIR}/system/libziparchive/zip_writer.cc
 )
+if(WIN32)
+    list(REMOVE_ITEM ANDROID_BASE
+        ${SOURCE_DIR}/system/libbase/cmsg.cpp
+        ${SOURCE_DIR}/system/libbase/errors_unix.cpp
+    )
+    list(APPEND ANDROID_BASE
+        ${SOURCE_DIR}/system/libbase/errors_windows.cpp
+        ${SOURCE_DIR}/system/libbase/utf8.cpp
+    )
+    list(REMOVE_ITEM ANDROID_LOG ${SOURCE_DIR}/system/logging/liblog/event_tag_map.cpp)
+    list(FILTER ANDROID_CUTILS EXCLUDE REGEX "/(fs|hashmap|multiuser|str_parms|[^/]+_unix)\\.cpp$")
+    list(APPEND ANDROID_CUTILS
+        ${SOURCE_DIR}/system/core/libcutils/socket_inaddr_any_server_windows.cpp
+        ${SOURCE_DIR}/system/core/libcutils/socket_network_client_windows.cpp
+        ${SOURCE_DIR}/system/core/libcutils/sockets_windows.cpp
+    )
+endif()

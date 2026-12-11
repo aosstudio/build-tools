@@ -1,0 +1,11 @@
+Clear Win32 macros from mapped_file.h before including the ART DEX headers.
+
+--- a/libdexfile/external/dex_file_ext.cc
++++ b/libdexfile/external/dex_file_ext.cc
+@@ -40,3 +40,6 @@
++#undef CONST
++#undef ERROR
++
+ #include <dex/class_accessor-inl.h>
+ #include <dex/code_item_accessors-inl.h>
+ #include <dex/dex_file-inl.h>

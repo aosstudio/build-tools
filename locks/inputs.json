@@ -329,7 +329,9 @@
       "license": "libpng-2.0",
       "hosts": [
         "aarch64-macos",
-        "x86_64-macos"
+        "x86_64-macos",
+        "x86_64-windows",
+        "aarch64-windows"
       ]
     },
     "aosstudio-jdk-21.0.13.1-2-aarch64-macos.tar.gz": {
@@ -339,6 +341,67 @@
       "hosts": [
         "aarch64-macos",
         "x86_64-macos"
+      ]
+    },
+    "aosstudio-jdk-21.0.13.1-2-x86_64-windows.tar.gz": {
+      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-x86_64-windows.tar.gz",
+      "sha256": "c133bfda20fc64741e68fb74624b7d2beadb9d74577282aa1880caa190ae8727",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "hosts": [
+        "x86_64-windows"
+      ]
+    },
+    "aosstudio-jdk-21.0.13.1-2-aarch64-windows.tar.gz": {
+      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-aarch64-windows.tar.gz",
+      "sha256": "86bf3a16ec536823198a32ed1b220241f8502d68056d08c04249b51f49e72621",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "hosts": [
+        "aarch64-windows"
+      ]
+    },
+    "zlib-1.4.tar.gz": {
+      "url": "https://codeload.github.com/madler/zlib/tar.gz/refs/tags/v1.4",
+      "sha256": "4331355048e286908260fdbeaa0b8cf75ceaf2907c75855a093a6487c7032aaa",
+      "license": "Zlib",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "libexpat-R_2_11_0.tar.gz": {
+      "url": "https://codeload.github.com/libexpat/libexpat/tar.gz/refs/tags/R_2_11_0",
+      "sha256": "4b85df712560046e50a272887c0d558ad0c58528dd49fd40cae3630993d4e813",
+      "license": "MIT",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "win_flex_bison-2.5.25.zip": {
+      "url": "https://github.com/lexxmark/winflexbison/releases/download/v2.5.25/win_flex_bison-2.5.25.zip",
+      "sha256": "8d324b62be33604b2c45ad1dd34ab93d722534448f55a16ca7292de32b6ac135",
+      "license": "GPL-3.0-or-later and BSD",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "winflexbison-2.5.25-COPYING": {
+      "url": "https://raw.githubusercontent.com/lexxmark/winflexbison/v2.5.25/COPYING",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "license": "GPL-3.0-or-later",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "protoc-3.21.12-windows-x86_64.exe": {
+      "url": "https://repo.maven.apache.org/maven2/com/google/protobuf/protoc/3.21.12/protoc-3.21.12-windows-x86_64.exe",
+      "sha256": "6edb2a02f51f65b3e2e8086a643aac5254b11d71d7d9f55387b475af696c76e5",
+      "license": "BSD-3-Clause",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
       ]
     }
   }

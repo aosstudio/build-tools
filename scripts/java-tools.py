@@ -1,5 +1,6 @@
 """Package the Java Build Tools and the pinned standalone R8 release."""
 
+import os
 from pathlib import Path
 from shutil import copyfile, copytree
 import subprocess
@@ -10,6 +11,15 @@ from package import SOURCE_DATE, ZIP_DATE
 
 R8 = "9.5.28"
 JAR_DATE = SOURCE_DATE.isoformat()
+
+
+def compile_java(options: list[str | Path], sources: list[Path], argfile: Path) -> None:
+    if os.name == "nt":
+        paths = "".join(f'"{path.as_posix()}"\n' for path in sources)
+        argfile.write_text(paths, encoding="utf-8")
+        subprocess.run(["javac", *options, f"@{argfile}"], check=True)
+    else:
+        subprocess.run(["javac", *options, *sources], check=True)
 
 
 def build_apksigner(source: Path, work: Path, package: Path) -> None:
@@ -23,9 +33,10 @@ def build_apksigner(source: Path, work: Path, package: Path) -> None:
         for path in library.rglob("*.java")
         if not path.is_relative_to(kms / "aws") and not path.is_relative_to(kms / "gcp")
     ) + sorted(cli.rglob("*.java"))
-    subprocess.run(
-        ["javac", "-encoding", "UTF-8", "--release", "8", "-d", classes, *sources],
-        check=True,
+    compile_java(
+        ["-encoding", "UTF-8", "--release", "8", "-d", classes],
+        sources,
+        work / "apksigner-sources.txt",
     )
     for resource in cli.rglob("*.txt"):
         destination = classes / resource.relative_to(cli)
@@ -49,8 +60,19 @@ def build_apksigner(source: Path, work: Path, package: Path) -> None:
         ],
         check=True,
     )
-    launcher = package / "apksigner"
-    copyfile(source / "etc/apksigner", launcher)
+    launcher_name = "apksigner.bat" if os.name == "nt" else "apksigner"
+    launcher = package / launcher_name
+    upstream_launcher = source / "etc" / launcher_name
+    if os.name == "nt":
+        # Java 9 removed the extension directory option.
+        # https://issuetracker.google.com/issues/71382297
+        launcher.write_bytes(
+            upstream_launcher.read_bytes().replace(
+                b' -Djava.ext.dirs="%frameworkdir%"', b""
+            )
+        )
+    else:
+        copyfile(upstream_launcher, launcher)
     launcher.chmod(0o755)
 
 
@@ -59,20 +81,10 @@ def build_lambda_stubs(source: Path, work: Path, package: Path) -> None:
     classes.mkdir()
     sources = sorted(source.rglob("*.java"))
     # Libcore's stubs reference annotations from the host JDK while targeting Java 8.
-    subprocess.run(
-        [
-            "javac",
-            "-encoding",
-            "UTF-8",
-            "-source",
-            "8",
-            "-target",
-            "8",
-            "-d",
-            classes,
-            *sources,
-        ],
-        check=True,
+    compile_java(
+        ["-encoding", "UTF-8", "-source", "8", "-target", "8", "-d", classes],
+        sources,
+        work / "lambda-sources.txt",
     )
     # Ship the corresponding source with the Classpath-exception stubs.
     for path in sources:
@@ -96,7 +108,25 @@ def build_lambda_stubs(source: Path, work: Path, package: Path) -> None:
 def install_r8(release: Path, package: Path) -> None:
     libraries = package / "lib"
     copytree(release / "lib", libraries, dirs_exist_ok=True)
-    for name in ("d8", "r8", "retrace"):
+    for name, main_class in (
+        ("d8", "D8"),
+        ("r8", "R8"),
+        ("retrace", "retrace.Retrace"),
+    ):
+        if os.name == "nt":
+            launcher = package / f"{name}.bat"
+            launcher.write_text(
+                "@echo off\n"
+                "setlocal\n"
+                'set "java=java.exe"\n'
+                'if defined JAVA_HOME set "java=%JAVA_HOME%\\bin\\java.exe"\n'
+                f'"%java%" -cp "%~dp0lib\\r8-{R8}.jar;%~dp0lib\\r8-runtime\\*" '
+                f"com.android.tools.r8.{main_class} %*\n"
+                "exit /b %errorlevel%\n",
+                encoding="ascii",
+                newline="\r\n",
+            )
+            continue
         script = (release / "bin" / name).read_text()
         parent_path = '")/.."'
         if script.count(parent_path) != 1:
