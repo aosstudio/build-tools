@@ -217,7 +217,7 @@
     "aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz": {
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
       "sha256": "8f00f0ccd3a0d5fa5374a9de12baf199b119b0228ae1370c38ffb36f0a789333",
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
       "hosts": [
         "x86_64-linux-gnu"
       ]
@@ -225,7 +225,7 @@
     "aosstudio-r8-9.5.28.tar.gz": {
       "license": "BSD-3-Clause and bundled dependency notices",
       "sha256": "4be67ba99b4ba04fb27e3d1bc6ca485f8add5ad003182621eca07f4daf424025",
-      "url": "https://github.com/aosstudio/r8/releases/download/latest/aosstudio-r8-9.5.28.tar.gz"
+      "url": "https://github.com/aosstudio/r8/releases/download/v9.5.28-1/aosstudio-r8-9.5.28.tar.gz"
     },
     "generate_operator_out.py": {
       "gitiles_text": true,
@@ -246,7 +246,7 @@
       "url": "https://android.googlesource.com/platform/libcore/+/fff4fcc0cf7f080cf2511cbb57561482b13b218f/NOTICE?format=TEXT"
     },
     "aosstudio-jdk-21.0.13.1-2-x86_64-linux-musl.tar.gz": {
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-x86_64-linux-musl.tar.gz",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-x86_64-linux-musl.tar.gz",
       "sha256": "648aed362b90889a60f52c9d33fbd2605d8d3eeaf931445bc3a53698aaa76f1c",
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
       "hosts": [
@@ -308,7 +308,7 @@
       ]
     },
     "aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz": {
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz",
       "sha256": "3c3ad40acfc012b0d4ca32ab8701611b3413d741f557359e0f35db6f7de31674",
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
       "hosts": [
@@ -316,7 +316,7 @@
       ]
     },
     "aosstudio-jdk-21.0.13.1-2-aarch64-linux-musl.tar.gz": {
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-aarch64-linux-musl.tar.gz",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-aarch64-linux-musl.tar.gz",
       "sha256": "5100c0b332d43f4543383872d1bcd73fc8b0df9acfac2e50842bde85b5f90e77",
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
       "hosts": [
@@ -335,7 +335,7 @@
       ]
     },
     "aosstudio-jdk-21.0.13.1-2-aarch64-macos.tar.gz": {
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-aarch64-macos.tar.gz",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-aarch64-macos.tar.gz",
       "sha256": "6bd79bb074ca98f9acaa8ce28e236ab238d03141b0bfceaa24954ebe12a3c00a",
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
       "hosts": [
@@ -344,7 +344,7 @@
       ]
     },
     "aosstudio-jdk-21.0.13.1-2-x86_64-windows.tar.gz": {
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-x86_64-windows.tar.gz",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-x86_64-windows.tar.gz",
       "sha256": "c133bfda20fc64741e68fb74624b7d2beadb9d74577282aa1880caa190ae8727",
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
       "hosts": [
@@ -352,7 +352,7 @@
       ]
     },
     "aosstudio-jdk-21.0.13.1-2-aarch64-windows.tar.gz": {
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-aarch64-windows.tar.gz",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-aarch64-windows.tar.gz",
       "sha256": "86bf3a16ec536823198a32ed1b220241f8502d68056d08c04249b51f49e72621",
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
       "hosts": [
