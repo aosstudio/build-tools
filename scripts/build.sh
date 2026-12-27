@@ -152,7 +152,7 @@ else
     cmake_flags=(
         "-DCMAKE_C_FLAGS=$native_flags"
         "-DCMAKE_CXX_FLAGS=$native_flags -stdlib=libc++ -nostdinc++ -Wno-unused-command-line-argument -isystem \"$cpp_headers\""
-        "-DCMAKE_EXE_LINKER_FLAGS=-L\"$work/runtime\" -static-libstdc++ -Wl,-z,now"
+        "-DCMAKE_EXE_LINKER_FLAGS=-L\"$work/runtime\" -static-libstdc++ -static-libgcc -Wl,-z,now"
     )
 fi
 cmake_flags+=(
@@ -194,10 +194,11 @@ elif [[ $HOST_OS == windows ]]; then
     llvm_root=$(cd -- "$(dirname -- "$cc")/.." && pwd)
     install -m 0644 "$llvm_root/LICENSE.TXT" "$licenses/llvm-mingw"
 elif [[ $HOST_LIBC == gnu ]]; then
+    install -m 0644 /usr/share/common-licenses/GPL-3 "$licenses/"
     for library in libc++-22-dev libc++abi-22-dev libunwind-22-dev; do
         install -m 0644 "$llvm/share/doc/$library/copyright" "$licenses/$library"
     done
-    for library in zlib1g-dev libexpat1-dev libpng-dev bison flex; do
+    for library in libgcc-s1 zlib1g-dev libexpat1-dev libpng-dev bison flex; do
         install -m 0644 "/usr/share/doc/$library/copyright" "$licenses/$library"
     done
 else

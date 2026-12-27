@@ -32,12 +32,11 @@ if [[ $HOST_OS == windows ]]; then
     done
 elif [[ $HOST_OS == macos ]]; then
     bash "$root/build-common/scripts/check-macho.sh" "$MACOS_ARCH" "$MACOSX_DEPLOYMENT_TARGET" "${native[@]/#/$bin/}"
-elif [[ $HOST_ARCH == x86_64 ]]; then
-    bash "$root/build-common/scripts/check-x86-64-baseline.sh" "$bin"
 else
-    for program in "${native[@]}"; do
-        readelf --file-header "$bin/$program" | grep -E 'Machine:[[:space:]]+AArch64$' >/dev/null
-    done
+    if [[ $HOST_ARCH == x86_64 ]]; then
+        bash "$root/build-common/scripts/check-x86-64-baseline.sh" "$bin"
+    fi
+    "$python" -m build_common.elf "$HOST_TRIPLET" "$bin" "${native[@]/#/$bin/}"
 fi
 grep -Fx "Pkg.Revision=$version" "$bin/source.properties"
 test -s "$bin/licenses/r8-LICENSE"

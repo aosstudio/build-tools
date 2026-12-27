@@ -4,9 +4,9 @@ AOSStudio Build Tools provides the SDK Build Tools 36.0.0 commands for compiling
 
 ## Build targets
 
-- `x86_64-linux-gnu`
+- `x86_64-linux-gnu` (glibc 2.38 or later)
 - `x86_64-linux-musl`
-- `aarch64-linux-gnu`
+- `aarch64-linux-gnu` (glibc 2.38 or later)
 - `aarch64-linux-musl`
 - `aarch64-macos`
 - `x86_64-macos`
