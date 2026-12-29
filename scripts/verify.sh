@@ -83,11 +83,20 @@ fi
 run_java_tool retrace "$work/mapping.txt" "$work/stacktrace.txt" > "$work/retraced.txt"
 grep -F 'at Crash.raise(' "$work/retraced.txt"
 
+"$bin/aidl$exe" --help > "$work/aidl-help.txt" 2>&1
+grep -Fx "AIDL Compiler: built for platform SDK version ${version%%.*}" "$work/aidl-help.txt"
 "$bin/aidl$exe" --lang=java -I "$root/tests/aidl" -o "$work/aidl" "$root/tests/aidl/probe/ITest.aidl"
 grep -F 'readVersion' "$work/aidl/probe/ITest.java"
 jar --list --file "$bin/core-lambda-stubs.jar" > "$work/lambda.txt"
 grep -Fx 'java/lang/invoke/LambdaMetafactory.class' "$work/lambda.txt"
 grep -Fx 'java/lang/runtime/SwitchBootstraps.class' "$work/lambda.txt"
+if [[ $version != 36.0.0 ]]; then
+    grep -Fx 'java/lang/invoke/ConstantBootstraps.class' "$work/lambda.txt"
+fi
+if [[ $version == 37.0.0 ]]; then
+    grep -Fx "java/lang/Enum\$EnumDesc.class" "$work/lambda.txt"
+    grep -Fx 'java/lang/EnumDesc.java' "$work/lambda.txt"
+fi
 
 "$bin/aapt2$exe" compile --dir tests/framework/res -o "$work/framework-resources.zip"
 "$bin/aapt2$exe" link --manifest tests/framework/AndroidManifest.xml \

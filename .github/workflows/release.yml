@@ -3,8 +3,17 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: SDK Build Tools version
+        required: true
+        type: choice
+        default: '36.0.0'
+        options:
+          - '36.0.0'
+          - '36.1.0'
+          - '37.0.0'
       build_revision:
-        description: AOSStudio build revision for the locked Build Tools version
+        description: AOSStudio build revision for the selected Build Tools version
         required: true
         type: string
         default: '1'
@@ -20,6 +29,7 @@ jobs:
       contents: write
     concurrency:
       group: nightly-release
+      queue: max
     steps:
       - name: Validate release revision
         env:
@@ -35,15 +45,19 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          BUILD_TOOLS_VERSION: ${{ inputs.version }}
         run: |
-          version=$(jq -er '.version' locks/inputs.json)
+          [[ "$BUILD_TOOLS_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          version=$(jq -er '.version' "locks/$BUILD_TOOLS_VERSION.json")
+          test "$version" = "$BUILD_TOOLS_VERSION"
           targets=$(jq -er 'keys[]' ci/targets.json)
           assets=()
           while read -r target; do
             name="aosstudio-build-tools-$version-$target.zip"
             echo "Checking $name"
             gh release download latest --pattern "$name" --dir "$RUNNER_TEMP"
-            unzip -p "$RUNNER_TEMP/$name" build-tools/source.properties | grep -Fx "Pkg.Revision=$version"
+            revision=$(unzip -p "$RUNNER_TEMP/$name" build-tools/source.properties | grep '^Pkg\.Revision=')
+            [[ "$revision" == "Pkg.Revision=$version" ]]
             assets+=("$name")
           done <<< "$targets"
           printf '%s\n' 'assets<<EOF' "${assets[@]}" EOF >> "$GITHUB_OUTPUT"

@@ -1,0 +1,259 @@
+{
+  "source": {
+    "build_soong_cc_libbuildversion.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "build/soong/cc/libbuildversion",
+      "sha256": "29dc67efb6b37af7cda542a5d1a722bb1198ff143f6b1ca30eec5441c7776ade",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/build/soong/+archive/533c3c2c9166b49caa556518bb547d8f9acf9594/cc/libbuildversion.tar.gz"
+    },
+    "external_protobuf.tar.gz": {
+      "license": "BSD-3-Clause AND MIT (utf8_range)",
+      "path": "external/protobuf",
+      "sha256": "017ecc9af87a782b38b84ad074f7063b31ee04d2951bf6d885383bf6aa08c7d3",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/external/protobuf/+archive/da98e5a6593907dd162bb6c206570c0afa5326ac.tar.gz"
+    },
+    "frameworks_base_cmds_idmap2_libidmap2_policies.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "frameworks/base/cmds/idmap2/libidmap2_policies",
+      "sha256": "8ae078370a915691fd45296d41ebf707fecb939b3f1c96dd0e2fdfd7bded074b",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+archive/99b01a65cc4c104933788b3143285ab6bae65827/cmds/idmap2/libidmap2_policies.tar.gz"
+    },
+    "frameworks_base_tools_split-select.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "frameworks/base/tools/split-select",
+      "sha256": "e422856c44b10ddee4603feed3bca3d71df48927f71d91eab122048c7b0f9d2a",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+archive/99b01a65cc4c104933788b3143285ab6bae65827/tools/split-select.tar.gz"
+    },
+    "system_core_libsystem.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "system/core/libsystem",
+      "sha256": "22e241fb5e2435f23e21f08c2d21c22a78d47ac01e396ab914a229eea0979cbc",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/core/+archive/68be0c2c0006a0740d0b1809abe4717308f90d15/libsystem.tar.gz"
+    }
+  },
+  "tool": {
+    "aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz": {
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "sha256": "205086b46005ac89fd2d815594507295a30462d88debb4f2ce3a292b6e843a8b",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
+      "hosts": [
+        "x86_64-linux-gnu"
+      ]
+    },
+    "aosstudio-r8-9.5.28.tar.gz": {
+      "license": "BSD-3-Clause and bundled dependency notices",
+      "sha256": "4be67ba99b4ba04fb27e3d1bc6ca485f8add5ad003182621eca07f4daf424025",
+      "url": "https://github.com/aosstudio/r8/releases/download/v9.5.28-1/aosstudio-r8-9.5.28.tar.gz"
+    },
+    "aosstudio-jdk-21.0.13.1-2-x86_64-linux-musl.tar.gz": {
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-x86_64-linux-musl.tar.gz",
+      "sha256": "fdac12fdafca73c5feacdd82a8a446ac9cf821574ac25c4d79ddc0064e510f29",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "hosts": [
+        "x86_64-linux-musl"
+      ]
+    },
+    "alpine-gcc-LICENSE": {
+      "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-15.2.0/COPYING3",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "hosts": [
+        "x86_64-linux-musl",
+        "aarch64-linux-musl"
+      ]
+    },
+    "alpine-gcc-runtime-LICENSE": {
+      "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-15.2.0/COPYING.RUNTIME",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+      "hosts": [
+        "x86_64-linux-musl",
+        "aarch64-linux-musl"
+      ]
+    },
+    "alpine-libcxx-LICENSE": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-22.1.3/libcxx/LICENSE.TXT",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "hosts": [
+        "x86_64-linux-musl",
+        "aarch64-linux-musl"
+      ]
+    },
+    "alpine-libcxxabi-LICENSE": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-22.1.3/libcxxabi/LICENSE.TXT",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "hosts": [
+        "x86_64-linux-musl",
+        "aarch64-linux-musl"
+      ]
+    },
+    "alpine-libunwind-LICENSE": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-22.1.3/libunwind/LICENSE.TXT",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+      "hosts": [
+        "x86_64-linux-musl",
+        "aarch64-linux-musl"
+      ]
+    },
+    "alpine-expat-LICENSE": {
+      "url": "https://raw.githubusercontent.com/libexpat/libexpat/R_2_11_0/expat/COPYING",
+      "license": "MIT",
+      "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+      "hosts": [
+        "x86_64-linux-musl",
+        "aarch64-linux-musl"
+      ]
+    },
+    "alpine-libpng-LICENSE": {
+      "url": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.59/LICENSE",
+      "license": "libpng-2.0",
+      "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+      "hosts": [
+        "x86_64-linux-musl",
+        "aarch64-linux-musl"
+      ]
+    },
+    "alpine-zlib-LICENSE": {
+      "url": "https://raw.githubusercontent.com/madler/zlib/v1.4/LICENSE",
+      "license": "Zlib",
+      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+      "hosts": [
+        "x86_64-linux-musl",
+        "aarch64-linux-musl"
+      ]
+    },
+    "aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz": {
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz",
+      "sha256": "c9d040b3f2b552012cf581662193ff1c58bf931f9a519dae58bcb68a938a81e6",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "hosts": [
+        "aarch64-linux-gnu"
+      ]
+    },
+    "aosstudio-jdk-21.0.13.1-2-aarch64-linux-musl.tar.gz": {
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-aarch64-linux-musl.tar.gz",
+      "sha256": "25a18032c1548581f81f8e453c19fe519011b8e8debfbfa55cd599881ad988cf",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "hosts": [
+        "aarch64-linux-musl"
+      ]
+    },
+    "libpng-1.6.59.tar.gz": {
+      "url": "https://codeload.github.com/pnggroup/libpng/tar.gz/refs/tags/v1.6.59",
+      "sha256": "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5",
+      "license": "libpng-2.0",
+      "hosts": [
+        "aarch64-macos",
+        "x86_64-macos",
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "aosstudio-jdk-21.0.13.1-2-aarch64-macos.tar.gz": {
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-aarch64-macos.tar.gz",
+      "sha256": "6bd79bb074ca98f9acaa8ce28e236ab238d03141b0bfceaa24954ebe12a3c00a",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "hosts": [
+        "aarch64-macos",
+        "x86_64-macos"
+      ]
+    },
+    "aosstudio-jdk-21.0.13.1-2-x86_64-windows.tar.gz": {
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-x86_64-windows.tar.gz",
+      "sha256": "c133bfda20fc64741e68fb74624b7d2beadb9d74577282aa1880caa190ae8727",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "hosts": [
+        "x86_64-windows"
+      ]
+    },
+    "aosstudio-jdk-21.0.13.1-2-aarch64-windows.tar.gz": {
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-aarch64-windows.tar.gz",
+      "sha256": "86bf3a16ec536823198a32ed1b220241f8502d68056d08c04249b51f49e72621",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "hosts": [
+        "aarch64-windows"
+      ]
+    },
+    "zlib-1.4.tar.gz": {
+      "url": "https://codeload.github.com/madler/zlib/tar.gz/refs/tags/v1.4",
+      "sha256": "4331355048e286908260fdbeaa0b8cf75ceaf2907c75855a093a6487c7032aaa",
+      "license": "Zlib",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "libexpat-R_2_11_0.tar.gz": {
+      "url": "https://codeload.github.com/libexpat/libexpat/tar.gz/refs/tags/R_2_11_0",
+      "sha256": "4b85df712560046e50a272887c0d558ad0c58528dd49fd40cae3630993d4e813",
+      "license": "MIT",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "win_flex_bison-2.5.25.zip": {
+      "url": "https://github.com/lexxmark/winflexbison/releases/download/v2.5.25/win_flex_bison-2.5.25.zip",
+      "sha256": "8d324b62be33604b2c45ad1dd34ab93d722534448f55a16ca7292de32b6ac135",
+      "license": "GPL-3.0-or-later and BSD",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "winflexbison-2.5.25-COPYING": {
+      "url": "https://raw.githubusercontent.com/lexxmark/winflexbison/v2.5.25/COPYING",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "license": "GPL-3.0-or-later",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "protoc-3.21.12-windows-x86_64.exe": {
+      "url": "https://repo.maven.apache.org/maven2/com/google/protobuf/protoc/3.21.12/protoc-3.21.12-windows-x86_64.exe",
+      "sha256": "6edb2a02f51f65b3e2e8086a643aac5254b11d71d7d9f55387b475af696c76e5",
+      "license": "BSD-3-Clause",
+      "hosts": [
+        "x86_64-windows",
+        "aarch64-windows"
+      ]
+    },
+    "generate_operator_out.py": {
+      "gitiles_text": true,
+      "license": "Apache-2.0",
+      "sha256": "ea13bd12b99a6dee5d50d1a7c8151f7ab0332a8a1e58c25647df9aeb0fd7c871",
+      "url": "https://android.googlesource.com/platform/art/+/ed6c006bd06ae060bd9698fd2cb25c4865512ec3/tools/generate_operator_out.py?format=TEXT"
+    },
+    "libcore-LICENSE": {
+      "gitiles_text": true,
+      "license": "libcore notices including GPL-2.0-only WITH Classpath-exception-2.0",
+      "sha256": "067d8f7f645efe1131a9df13aa80ec2910d4ff898f9b14d337443a4202d56ab6",
+      "url": "https://android.googlesource.com/platform/libcore/+/fff4fcc0cf7f080cf2511cbb57561482b13b218f/LICENSE?format=TEXT"
+    },
+    "libcore-NOTICE": {
+      "gitiles_text": true,
+      "license": "libcore notices including GPL-2.0-only WITH Classpath-exception-2.0",
+      "sha256": "ded3eab76e881c8c18ab9e4ed9e888b1afcac41435913930f88f8188cecb2e8f",
+      "url": "https://android.googlesource.com/platform/libcore/+/fff4fcc0cf7f080cf2511cbb57561482b13b218f/NOTICE?format=TEXT"
+    }
+  },
+  "windows_toolchains": {
+    "x86_64": {
+      "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-x86_64.zip",
+      "sha256": "89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158"
+    },
+    "aarch64": {
+      "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-aarch64.zip",
+      "sha256": "cd0f47fbc4ce22b9b584fc57e0b9a0107fca4230c462c26302415834fa880d0a"
+    }
+  }
+}

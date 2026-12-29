@@ -7,15 +7,9 @@ https://github.com/llvm/llvm-project/issues/125353
 
 --- a/aidl_to_cpp_common.cpp
 +++ b/aidl_to_cpp_common.cpp
-@@ -18,7 +18,7 @@
- #include <android-base/stringprintf.h>
- #include <android-base/strings.h>
- 
+@@ -21 +21 @@
 -#include <format>
 +#include <fmt/format.h>
- #include <limits>
- #include <set>
- 
 @@ -370,7 +370,7 @@
    return (_lhs == _rhs) ? 0 : (_lhs < _rhs) ? -1 : 1;
  }}
@@ -133,18 +127,9 @@ https://github.com/llvm/llvm-project/issues/125353
      out << ";\n";
 --- a/generate_cpp.cpp
 +++ b/generate_cpp.cpp
-@@ -17,10 +17,10 @@
- #include "generate_cpp.h"
- #include "aidl.h"
- 
-+#include <fmt/format.h>
- #include <algorithm>
- #include <cctype>
- #include <cstring>
+@@ -23 +23 @@
 -#include <format>
- #include <memory>
- #include <set>
- #include <string>
++#include <fmt/format.h>
 @@ -719,11 +719,11 @@
    EnterNamespace(out, interface);
  
@@ -159,15 +144,13 @@ https://github.com/llvm/llvm-project/issues/125353
                         ClassName(interface, ClassNames::BASE), interface.GetDescriptor());
    }
  
-@@ -855,7 +855,7 @@
-         << ";\n";
+@@ -856,5 +856,5 @@
    }
    out << "explicit " << bn_name << "();\n";
 -  out << std::format("{} onTransact(uint32_t {}, const {}& {}, {}* {}, uint32_t {}) override;\n",
 +  out << fmt::format("{} onTransact(uint32_t {}, const {}& {}, {}* {}, uint32_t {}) override;\n",
                       kAndroidStatusLiteral, kCodeVarName, kAndroidParcelLiteral, kDataVarName,
                       kAndroidParcelLiteral, kReplyVarName, kFlagsVarName);
-   if (options.Version() > 0) {
 @@ -1189,12 +1189,12 @@
        .status_bad = kAndroidStatusBadValue,
        .read_func =
@@ -185,16 +168,9 @@ https://github.com/llvm/llvm-project/issues/125353
    };
 --- a/generate_java.cpp
 +++ b/generate_java.cpp
-@@ -20,8 +20,8 @@
- #include <stdlib.h>
- #include <string.h>
- 
-+#include <fmt/format.h>
- #include <algorithm>
+@@ -24 +24 @@
 -#include <format>
- #include <map>
- #include <memory>
- #include <optional>
++#include <fmt/format.h>
 @@ -634,7 +634,7 @@
    for (const auto& enumerator : enum_decl.GetEnumerators()) {
      out << GenerateComments(*enumerator);

@@ -1,6 +1,6 @@
 # AOSStudio Build Tools
 
-AOSStudio Build Tools provides the SDK Build Tools 36.0.0 commands for compiling resources, converting bytecode, and aligning and signing APKs.
+AOSStudio Build Tools compiles resources, converts bytecode, and aligns and signs APKs. The supported versions are 36.0.0 (the default), 36.1.0 and 37.0.0. Install each under `<sdk>/build-tools/<version>/` so projects can use different versions of the tools in the same SDK.
 
 ## Build targets
 

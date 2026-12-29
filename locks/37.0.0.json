@@ -1,0 +1,237 @@
+{
+  "version": "37.0.0",
+  "source_epoch": 1781652681,
+  "source": {
+    "art_build_flags.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "art/build/flags",
+      "sha256": "3ed3fad8dc7f080cdec53623391c2da009357a95e9058658ee0310256094da6f",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/art/+archive/b753cf97923c3695338d21466fa14c57b480a59a/build/flags.tar.gz"
+    },
+    "art_dexdump.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "art/dexdump",
+      "sha256": "8733eb8b167283a0a205fb7d38d30b908364be617a98528b821473eb3b6e6adb",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/art/+archive/b753cf97923c3695338d21466fa14c57b480a59a/dexdump.tar.gz"
+    },
+    "art_libartbase.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "art/libartbase",
+      "sha256": "a8e72f7a1d25697d8e460a796748ebafce74af05e1b10041b0aa09b8efe518de",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/art/+archive/b753cf97923c3695338d21466fa14c57b480a59a/libartbase.tar.gz"
+    },
+    "art_libartpalette.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "art/libartpalette",
+      "sha256": "91eed827782e128e492b3948c7c8dd9594530e8e45be730f5959c021d0d080ee",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/art/+archive/b753cf97923c3695338d21466fa14c57b480a59a/libartpalette.tar.gz"
+    },
+    "art_libdexfile.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "art/libdexfile",
+      "sha256": "9e4fa2a9d6e8ad5a51706e9c68d89d4b5a601ef8a76041f50f83397d0b85409e",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/art/+archive/b753cf97923c3695338d21466fa14c57b480a59a/libdexfile.tar.gz"
+    },
+    "build_tools_zipalign.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "build/tools/zipalign",
+      "sha256": "45eec1f2dfd3bce19310a3ca218b7a2361467d47c1e3b2ba4541d229254141c3",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/build/+archive/5ce6f787337d0223710bf7d4a16dbe6d2a35f777/tools/zipalign.tar.gz"
+    },
+    "external_abseil-cpp.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "external/abseil-cpp",
+      "sha256": "336139c8e33de4f6200bcd99ee726975d52234a7d119e3d4bca2df43943f240c",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/external/abseil-cpp/+archive/474258796bcf112de75a1f89d022ba80b6d0b746.tar.gz"
+    },
+    "external_fmtlib.tar.gz": {
+      "license": "MIT",
+      "path": "external/fmtlib",
+      "sha256": "8a050aac375d7dc233d6035ad9e8a9c87a5b59cf7ea28315cf9d1353dab0e0fe",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/external/fmtlib/+archive/e3bef0ad2e9d4ea38ba3b4b2b59e0514f7025fed.tar.gz"
+    },
+    "external_googletest.tar.gz": {
+      "license": "BSD-3-Clause",
+      "path": "external/googletest",
+      "sha256": "1a4d185b0e7c8db735417eb072fdde491e7b2a9611e7162947d9ee27165732bc",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/external/googletest/+archive/9bcfc87429e9a9e02ccf2b8424b748f05c4842a5.tar.gz"
+    },
+    "external_tinyxml2.tar.gz": {
+      "license": "Zlib",
+      "path": "external/tinyxml2",
+      "sha256": "b969ed7b179e09e7e5ee073360636b3bccebf12f722b6d383755573a1bb9a9dc",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/external/tinyxml2/+archive/33ba115074c80a720826efffab1937d5b355c3b8.tar.gz"
+    },
+    "external_zopfli.tar.gz": {
+      "license": "Apache-2.0 AND Zlib",
+      "path": "external/zopfli",
+      "sha256": "aa8105f6d54e2a8d8ac74419596a147c01820c3638fa06a423d08bc6860ace4e",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/external/zopfli/+archive/eef2dd4266802ab1b7f26cb72cb1fc9b8ed3f55b.tar.gz"
+    },
+    "frameworks_base_libs_androidfw.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "frameworks/base/libs/androidfw",
+      "sha256": "6ae6e69a1b21897e8e74146069303a93c899cace17765f866a7b39e039d870e5",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+archive/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/libs/androidfw.tar.gz"
+    },
+    "frameworks_base_tools_aapt.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "frameworks/base/tools/aapt",
+      "sha256": "9719500de72585a2a28b6d8f540603715307a10c61773a5ef59ae15337f9d4d9",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+archive/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/tools/aapt.tar.gz"
+    },
+    "frameworks_base_tools_aapt2.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "frameworks/base/tools/aapt2",
+      "sha256": "bff0903f7be06fdef9a60026aff17915f90ffdba84532f16fbc597de09b2269d",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+archive/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/tools/aapt2.tar.gz"
+    },
+    "frameworks_native_include.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "frameworks/native/include",
+      "sha256": "745c9e551f320c4893089b25d83b7210eb01b75b258fa61e180dbd412ecb390d",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/frameworks/native/+archive/ae266dcb706d083868578cfedce381ef44488a07/include.tar.gz"
+    },
+    "libcore_ojluni_src_lambda_java.tar.gz": {
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "path": "libcore/ojluni/src/lambda/java",
+      "sha256": "37421cedb8d5c9ddb336fb6050313f5155da978d3566d23ecd7b99199a9cb1f4",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/libcore/+archive/4ebfb391ee0109d16abe6e2bc965724b940928c5/ojluni/src/lambda/java.tar.gz"
+    },
+    "system_core_libcutils.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "system/core/libcutils",
+      "sha256": "b4bf506876ff16eb178a2d45c0f2038a5002f4675f6324a04fb3883d03357cc6",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/core/+archive/545d2487e38192a2ce25040897ced877cf6b4f53/libcutils.tar.gz"
+    },
+    "system_core_libprocessgroup.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "system/core/libprocessgroup",
+      "sha256": "353fb0b03b9b712c723cfb68b2eb4dc2d17d6cc5b785b0c9c6f1e012d0502b26",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/core/+archive/545d2487e38192a2ce25040897ced877cf6b4f53/libprocessgroup.tar.gz"
+    },
+    "system_core_libutils.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "system/core/libutils",
+      "sha256": "01f5b1380713019d84fc6f16ee38d9cb6b1c3d2f3dacbd96b19450cd1cd20491",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/core/+archive/545d2487e38192a2ce25040897ced877cf6b4f53/libutils.tar.gz"
+    },
+    "system_incremental_delivery_incfs_util.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "system/incremental_delivery/incfs/util",
+      "sha256": "51699248fe30bb6602dfaf8f1ca21b9d3d1b56427921eaaaa2a2797987d0f584",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/incremental_delivery/+archive/6b853f9e5703a8c90648f82850a3a01d9763e619/incfs/util.tar.gz"
+    },
+    "system_libbase.tar.gz": {
+      "license": "Apache-2.0 AND BSD-3-Clause",
+      "path": "system/libbase",
+      "sha256": "2a3adc1bf1de63e5a993def3d5eee1b980c116e9df328b21e80dfc9e3a285c4c",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/libbase/+archive/fef4173e19d97cd4b4fc09a06bccbf800d0d3937.tar.gz"
+    },
+    "system_libziparchive.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "system/libziparchive",
+      "sha256": "7a13131fa0aa0947f5e4d7578a9095b8b5eb1bcb36cf5d1d8e7185b951122249",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/libziparchive/+archive/bdd41f9c99400f241363b035eb64ad3d5f063c82.tar.gz"
+    },
+    "system_logging_liblog.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "system/logging/liblog",
+      "sha256": "0662b047118748a8daa4d55dfe1da3a9c3bca947a48b3ceb482caabbfc204efc",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/logging/+archive/d35ba620451b28512f46ebb5421f783fd77968d5/liblog.tar.gz"
+    },
+    "system_tools_aidl.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "system/tools/aidl",
+      "sha256": "0a90cd15356e01def77adeb82dd8d32081cd853c718a7032e4d7e6a4a10d1537",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/system/tools/aidl/+archive/9a94664f74536bf28010207fd1804b04c6435e2c.tar.gz"
+    },
+    "tools_apksig.tar.gz": {
+      "license": "Apache-2.0",
+      "path": "tools/apksig",
+      "sha256": "f11dfc4dd629114f33193dfe77a0d61ea64ed6ee504f138c45814adaff8bac68",
+      "strip": 0,
+      "url": "https://android.googlesource.com/platform/tools/apksig/+archive/179f60df00d242f6bb22acf828b0884eac2d5f72.tar.gz"
+    },
+    "jarjar-android.tar.gz": {
+      "license": "Apache-2.0",
+      "sha256": "36eb4a1e81b1a1a4fcc566ba703f22595295795bf9adc6a47833db5a8bbc0c6d",
+      "url": "https://android.googlesource.com/platform/external/jarjar/+archive/384ed55d6afe79ec6a143118c2cdd422e68c8e42/src/android.tar.gz",
+      "path": "external/jarjar/jarjar-android",
+      "strip": 0
+    },
+    "jarjar-java.tar.gz": {
+      "license": "Apache-2.0",
+      "sha256": "967eeb2ee292277873d10719d2d2606a4f0380670325e5ab7a82a339cdb3b26d",
+      "url": "https://android.googlesource.com/platform/external/jarjar/+archive/384ed55d6afe79ec6a143118c2cdd422e68c8e42/src/main.tar.gz",
+      "path": "external/jarjar/jarjar-java",
+      "strip": 0
+    },
+    "jarjar-resources.tar.gz": {
+      "license": "Apache-2.0",
+      "sha256": "801e8209c7c615ddf0d3562a1217ed1c3a765f5a9e1904519c0f47bfe2d59a92",
+      "url": "https://android.googlesource.com/platform/external/jarjar/+archive/384ed55d6afe79ec6a143118c2cdd422e68c8e42/res.tar.gz",
+      "path": "external/jarjar/jarjar-resources",
+      "strip": 0
+    }
+  },
+  "files": {
+    "build_tools_source.prop_template": {
+      "license": "Apache-2.0",
+      "gitiles_text": true,
+      "url": "https://android.googlesource.com/platform/development/+/4dafd114fab3c3d9543a5aff0ad097f479915176/sdk/build_tools_source.prop_template?format=TEXT",
+      "sha256": "75c9937ade401d7c8fdfc375b2467c0dbb6eab1dc9dc1fbf6a9485934e999fe4"
+    },
+    "RELEASE_PLATFORM_SDK_VERSION_FULL.textproto": {
+      "gitiles_text": true,
+      "license": "Apache-2.0",
+      "sha256": "789c047415a37a088b29df66968b9467938ac2d48d1e995d2a319e73ee4f7149",
+      "url": "https://android.googlesource.com/platform/build/release/+/c85f4aebe46714235599a9bd6430a0fe30c6e8d5/flag_values/cp2a/RELEASE_PLATFORM_SDK_VERSION_FULL.textproto?format=TEXT"
+    },
+    "asm-9.9.jar": {
+      "license": "BSD-3-Clause",
+      "sha256": "03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4",
+      "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.9/asm-9.9.jar"
+    },
+    "asm-commons-9.9.jar": {
+      "license": "BSD-3-Clause",
+      "sha256": "db2f6f26150bbe7c126606b4a1151836bcc22a1e05a423b3585698bece995ff8",
+      "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.9/asm-commons-9.9.jar"
+    },
+    "asm-tree-9.9.jar": {
+      "license": "BSD-3-Clause",
+      "sha256": "42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6",
+      "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.9/asm-tree-9.9.jar"
+    },
+    "libcore-lambda-rules.txt": {
+      "license": "Apache-2.0",
+      "sha256": "3ce511ff500d866d900e2dea74f436ef769b79b1f30f40772a4d36c86ceac053",
+      "url": "https://android.googlesource.com/platform/libcore/+/4ebfb391ee0109d16abe6e2bc965724b940928c5/core-lambda-jarjar-rules.txt?format=TEXT",
+      "gitiles_text": true
+    }
+  }
+}

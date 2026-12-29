@@ -1,5 +1,18 @@
 # Build SDK Build Tools
 
+## Select a version
+
+The default is 36.0.0. Pass `BUILD_TOOLS_VERSION` to `make` to select a different version for fetching, building, printing the package name and verification. For example, after preparing the host, run each build separately.
+
+```sh
+make build verify BUILD_TOOLS_VERSION=36.1.0
+make build verify BUILD_TOOLS_VERSION=37.0.0
+```
+
+The archives coexist in `out/dist/`. Each ZIP contains a `build-tools/` directory. Copy its contents into `<sdk>/build-tools/<version>/` and keep existing versions in their own directories. A project that specifies `buildToolsVersion` needs the matching SDK package.
+
+## Linux
+
 Build natively on Linux x86-64 or ARM64. For glibc, use the corresponding digest-pinned Debian 13 image from AOSStudio JDK. In a clean container, install the host tools as root. The dependency script installs Clang and LLVM 21 from Debian Backports and the distribution's libc++ 22 development packages.
 
 ```sh
@@ -44,16 +57,22 @@ The Windows package contains six native executables and batch launchers for the 
 
 The `fetch` target prepares the locked inputs separately. The repository's `out/` directory holds the source archives, work directories and output ZIP. Set `BUILD_JOBS` to adjust parallelism. On Linux, set `LLVM_ROOT` to the extracted `usr` prefix when the libc++ development packages are installed outside the system prefix.
 
-The [input lock](../locks/inputs.json) records the Android 16 project revisions and the AOSStudio JDK and standalone R8 Release assets. The build compiles the six native tools, builds apksigner and the lambda stubs, and assembles D8, R8 and Retrace using the published R8 9.5.28 JARs.
+The [common lock](../locks/common.json) pins shared source trees and host dependencies. Each version below links to its own lock for the remaining sources, files and archive timestamp. Fetch checks the platform's full SDK version and the upstream Build Tools revision template before compilation. Archive timestamps use the committer time of the matching manifest.
 
-Archive timestamps use the committer timestamp of the locked Android 16.0.0 r1 manifest. Linux builds target the x86-64 or ARMv8-A baseline. Native builds remap temporary build paths. [Manifest commit](https://android.googlesource.com/platform/manifest/+/2e764235335a27ee8cc8efc16baef4c0f6a5b3fe)
+| SDK Build Tools | AOSP manifest | SDK release configuration |
+| --- | --- | --- |
+| [36.0.0](../locks/36.0.0.json) | [android-16.0.0_r1](https://android.googlesource.com/platform/manifest/+/2e764235335a27ee8cc8efc16baef4c0f6a5b3fe) | [bp2a](https://android.googlesource.com/platform/build/release/+/5da94f17b7a143d754a3b250c08bff210d3b046b/flag_values/bp2a/RELEASE_PLATFORM_SDK_VERSION_FULL.textproto) |
+| [36.1.0](../locks/36.1.0.json) | [android-16.0.0_r4](https://android.googlesource.com/platform/manifest/+/15128c9e27cfa599c48d294babd39286ee8f1426) | [bp4a](https://android.googlesource.com/platform/build/release/+/0998133091794b56253fd6bd5c33ed0e0e5bd9de/flag_values/bp4a/RELEASE_PLATFORM_SDK_VERSION_FULL.textproto) |
+| [37.0.0](../locks/37.0.0.json) | [android-17.0.0_r1](https://android.googlesource.com/platform/manifest/+/5bc9a7ce1cd78dd53613bbfd0ebf506e1e4adb0f) | [cp2a](https://android.googlesource.com/platform/build/release/+/c85f4aebe46714235599a9bd6430a0fe30c6e8d5/flag_values/cp2a/RELEASE_PLATFORM_SDK_VERSION_FULL.textproto) |
 
-The output is `out/dist/aosstudio-build-tools-36.0.0-<host-triplet>.zip`. Nightly publishes the ZIP under its original filename. Its `build-tools/` directory corresponds to the contents of `<sdk>/build-tools/36.0.0/` after SDK installation. The Java launchers use `JAVA_HOME` when set and `java` on `PATH` otherwise.
+The build compiles the six native tools, apksigner and the lambda stubs. For 37.0.0 it also builds AOSP JarJar with ASM 9.9 to apply [libcore's rule for EnumDesc](https://android.googlesource.com/platform/libcore/+/4ebfb391ee0109d16abe6e2bc965724b940928c5/core-lambda-jarjar-rules.txt) while retaining the original Java source. AAPT2 uses each release's own resource schemas with a shared Protobuf 3.21.12 compiler and runtime. Linux builds target the x86-64 or ARMv8-A baseline. Native builds remap temporary build paths. D8, R8 and Retrace use the published AOSStudio R8 9.5.28 JARs.
+
+The output is `out/dist/aosstudio-build-tools-<version>-<host-triplet>.zip`. The Java launchers use `JAVA_HOME` when set and `java` on `PATH` otherwise. Signing uses the JDK security providers. The standalone package omits the optional native Conscrypt provider, so available algorithms depend on the JDK.
 
 Verification extracts that ZIP, compiles and selects a resource split, generates AIDL bindings, builds and reads DEX, shrinks a fixture and retraces its stack, and aligns, signs and verifies an APK. The standalone D8 version in this package is 9.5.28. AGP supplies its own D8 and R8 as part of the plugin.
 
 ## GitHub Actions
 
-The manual Build workflow has a checkbox for each ABI. Only `x86_64-linux-gnu` is checked by default. Check `all` to build every ABI regardless of the individual selections. Both macOS targets use `xcode-27`. A successful run on `main` publishes the selected ZIPs to Nightly. [Build workflow](../.github/workflows/build.yml)
+Select one SDK version in the manual [Build workflow](../.github/workflows/build.yml). Only `x86_64-linux-gnu` is checked by default. Check `all` to build every ABI regardless of the individual selections. Both macOS targets use `xcode-27`. A successful run on `main` publishes the selected ZIPs to Nightly under their original filenames, leaving other versions and hosts in place.
 
-Run [Release](../.github/workflows/release.yml) on `main` with a positive build revision starting at `1`. It checks the SDK revision in each Nightly ZIP and publishes all eight [build targets](../ci/targets.json) together under a single tag such as `v36.0.0-1`. The build revision changes the tag only. Use a new revision for changed bytes.
+Run [Release](../.github/workflows/release.yml) on `main` with the same SDK version and a positive build revision starting at `1`. It checks the SDK revision in each corresponding Nightly ZIP and publishes all eight [build targets](../ci/targets.json) together under a single tag such as `v36.1.0-1`. The build revision changes the tag only. Use a new revision for changed bytes.
