@@ -36,10 +36,12 @@ export PYTHONDONTWRITEBYTECODE := 1
 .PHONY: check fetch build verify package-name
 
 check: check-scripts
-	$(PYTHON) -m json.tool locks/inputs.json >/dev/null
+	for version in $(basename $(notdir $(wildcard locks/[0-9]*.json))); do \
+		BUILD_TOOLS_VERSION=$$version $(PYTHON) scripts/inputs.py --version || exit 1; \
+	done
 
 package-name:
-	@printf 'aosstudio-build-tools-%s-%s.zip\n' "$$($(PYTHON) scripts/inputs.py --version)" '$(HOST_TRIPLET)'
+	@version=$$($(PYTHON) scripts/inputs.py --version) && printf 'aosstudio-build-tools-%s-%s.zip\n' "$$version" '$(HOST_TRIPLET)'
 
 fetch:
 	mkdir -p out

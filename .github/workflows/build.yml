@@ -3,6 +3,15 @@ name: Build
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: SDK Build Tools version
+        required: true
+        type: choice
+        default: '36.0.0'
+        options:
+          - '36.0.0'
+          - '36.1.0'
+          - '37.0.0'
       all:
         description: Build all supported targets
         type: boolean
@@ -43,6 +52,9 @@ on:
 permissions:
   contents: read
 
+env:
+  BUILD_TOOLS_VERSION: ${{ inputs.version }}
+
 defaults:
   run:
     shell: bash
@@ -62,17 +74,22 @@ jobs:
         env:
           DISPATCH_INPUTS: ${{ toJSON(inputs) }}
         run: |
-          targets=$(jq -c --argjson inputs "$DISPATCH_INPUTS" '
+          [[ "$BUILD_TOOLS_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          jq -e --arg version "$BUILD_TOOLS_VERSION" '.version == $version' "locks/$BUILD_TOOLS_VERSION.json"
+          targets=$(jq -c --argjson inputs "$DISPATCH_INPUTS" --slurpfile common locks/common.json '
             [to_entries[] | .key as $target
               | select($inputs.all or $inputs[$target] == true)
-              | .value + {target: $target}]
+              | .value + {target: $target}
+              | if .os == "windows" then
+                  .toolchain = ($common[0].windows_toolchains[.arch] // error("Missing Windows toolchain for \(.arch)"))
+                else . end]
             | if length == 0 then error("Select at least one Build Tools target") else . end
           ' ci/targets.json
           )
           printf 'targets=%s\n' "$targets" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build ${{ matrix.target }}
+    name: Build ${{ inputs.version }} ${{ matrix.target }}
     needs: plan
     permissions:
       contents: read
@@ -148,13 +165,15 @@ jobs:
 
       - name: Prepare the Windows LLVM-MinGW toolchain
         if: matrix.os == 'windows'
+        env:
+          TOOLCHAIN_URL: ${{ matrix.toolchain.url }}
+          TOOLCHAIN_SHA256: ${{ matrix.toolchain.sha256 }}
         run: |
-          read -r digest url < <(awk -v arch="$HOST_ARCH" '$1 == arch { print $2, $3 }' locks/windows-toolchains.tsv)
           toolchain_dir=$(cygpath -au "$RUNNER_TEMP")
-          archive="$toolchain_dir/${url##*/}"
+          archive="$toolchain_dir/${TOOLCHAIN_URL##*/}"
           curl --disable --fail --silent --show-error --location --retry 3 \
-            --proto '=https' --proto-redir '=https' --output "$archive" "$url"
-          printf '%s  %s\n' "$digest" "$archive" | sha256sum --check --strict
+            --proto '=https' --proto-redir '=https' --output "$archive" "$TOOLCHAIN_URL"
+          printf '%s  %s\n' "$TOOLCHAIN_SHA256" "$archive" | sha256sum --check --strict
           unzip -q "$archive" -d "$toolchain_dir"
           llvm="${archive%.zip}"
           test "$("$llvm/bin/clang.exe" -dumpmachine)" = "$HOST_ARCH-w64-windows-gnu"
@@ -190,7 +209,7 @@ jobs:
           fi
           docker run --detach --name build-tools-build \
             --volume "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" --workdir "$GITHUB_WORKSPACE" \
-            --env HOST_OS --env HOST_ARCH --env HOST_LIBC \
+            --env HOST_OS --env HOST_ARCH --env HOST_LIBC --env BUILD_TOOLS_VERSION \
             "${cache_args[@]}" "$IMAGE" tail -f /dev/null
           docker exec build-tools-build sh scripts/install-alpine-deps.sh
 
@@ -233,11 +252,12 @@ jobs:
       contents: write
     concurrency:
       group: nightly-release
+      queue: max
     steps:
       - name: Download build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: aosstudio-build-tools-*.zip
+          pattern: aosstudio-build-tools-${{ inputs.version }}-*.zip
           path: out/dist
           merge-multiple: true
 
@@ -246,17 +266,11 @@ jobs:
         env:
           TARGETS: ${{ needs.plan.outputs.targets }}
         run: |
-          shopt -s nullglob
           assets=()
           targets=$(jq -r '.[].target' <<< "$TARGETS")
           while IFS= read -r target; do
-            matches=(out/dist/aosstudio-build-tools-*-"$target".zip)
-            if [[ ${#matches[@]} -ne 1 || ! -s "${matches[0]:-}" ]]; then
-              printf 'Expected one nonempty Build Tools ZIP for %s.\n' "$target" >&2
-              exit 1
-            fi
-            asset=${matches[0]}
-            [[ ${asset##*/} != *-nightly* ]]
+            asset="out/dist/aosstudio-build-tools-$BUILD_TOOLS_VERSION-$target.zip"
+            test -s "$asset"
             assets+=("$asset")
           done <<< "$targets"
           printf '%s\n' 'assets<<EOF' "${assets[@]}" 'EOF' >> "$GITHUB_OUTPUT"

@@ -1,3 +1,8 @@
+if(BUILD_TOOLS_VERSION VERSION_GREATER_EQUAL 36.1)
+    set(flag_remover FlagNotEnabledResourceRemover)
+else()
+    set(flag_remover FlagDisabledResourceRemover)
+endif()
 set(AAPT2
     ${SOURCE_DIR}/frameworks/base/tools/aapt2/Main.cpp
     ${SOURCE_DIR}/frameworks/base/tools/aapt2/cmd/ApkInfo.cpp
@@ -35,7 +40,7 @@ set(AAPT2
     ${SOURCE_DIR}/frameworks/base/tools/aapt2/link/AutoVersioner.cpp
     ${SOURCE_DIR}/frameworks/base/tools/aapt2/link/FeatureFlagsFilter.cpp
     ${SOURCE_DIR}/frameworks/base/tools/aapt2/link/FlaggedXmlVersioner.cpp
-    ${SOURCE_DIR}/frameworks/base/tools/aapt2/link/FlagDisabledResourceRemover.cpp
+    ${SOURCE_DIR}/frameworks/base/tools/aapt2/link/${flag_remover}.cpp
     ${SOURCE_DIR}/frameworks/base/tools/aapt2/link/ManifestFixer.cpp
     ${SOURCE_DIR}/frameworks/base/tools/aapt2/link/NoDefaultResourceRemover.cpp
     ${SOURCE_DIR}/frameworks/base/tools/aapt2/link/PrivateAttributeMover.cpp
@@ -122,7 +127,6 @@ set(ANDROIDFW
     ${SOURCE_DIR}/frameworks/base/libs/androidfw/PathUtils.cpp
 )
 set(ANDROID_BASE
-    ${SOURCE_DIR}/system/libbase/abi_compatibility.cpp
     ${SOURCE_DIR}/system/libbase/chrono_utils.cpp
     ${SOURCE_DIR}/system/libbase/cmsg.cpp
     ${SOURCE_DIR}/system/libbase/file.cpp
@@ -141,6 +145,9 @@ set(ANDROID_BASE
     ${SOURCE_DIR}/system/libbase/test_utils.cpp
     ${SOURCE_DIR}/system/libbase/errors_unix.cpp
 )
+if(BUILD_TOOLS_VERSION VERSION_EQUAL 36.0)
+    list(PREPEND ANDROID_BASE ${SOURCE_DIR}/system/libbase/abi_compatibility.cpp)
+endif()
 set(ANDROID_LOG
     ${SOURCE_DIR}/system/logging/liblog/log_event_list.cpp
     ${SOURCE_DIR}/system/logging/liblog/log_event_write.cpp

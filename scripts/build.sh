@@ -78,7 +78,22 @@ mkdir -p "$TMPDIR" "$JAVA_HOME" "$source_dir" "$licenses" "$package/lib" \
 tar -xzf "$cache/$JDK_ASSET" -C "$JAVA_HOME"
 tar -xzf "$cache/aosstudio-r8-9.5.28.tar.gz" -C "$work"
 export PATH="$JAVA_HOME/bin:$PATH"
-"$python" scripts/java-tools.py "$work" "$package"
+if [[ $version != 36.0.0 ]]; then
+    # Use the JDK security providers and omit AOSP's optional native Conscrypt integration.
+    sed -i.bak '/\/\/ BEGIN-AOSP/,/\/\/ END-AOSP/d' \
+        "$source_dir/tools/apksig/src/apksigner/java/com/android/apksigner/ApkSignerTool.java"
+    # AOSP bp4a has no release value for resource_readwrite_flags. cp2a enables
+    # it via cp1a and enables xml_file_size_limit directly.
+    {
+        if [[ $version == 36.1.0 ]]; then
+            echo '#define android_content_res_resource_readwrite_flags() false'
+        else
+            echo '#define android_content_res_resource_readwrite_flags() true'
+            echo '#define android_content_res_xml_file_size_limit() true'
+        fi
+    } > "$work/generated/android_content_res.h"
+fi
+"$python" scripts/java-tools.py "$work" "$package" "$root/out/inputs/source/$version"
 
 generate_operators() {
     local header_root=$1 output=$2
@@ -88,9 +103,15 @@ generate_operators() {
 }
 generate_operators "$source_dir/art/libartbase" "$work/generated/artbase-operators.cc" \
     arch/instruction_set.h base/allocator.h base/unix_file/fd_file.h
+dex_headers=(dex/dex_file.h)
+if [[ -f $source_dir/art/libdexfile/dex/dex_file_layout.h ]]; then
+    dex_headers+=(dex/dex_file_layout.h)
+fi
 generate_operators "$source_dir/art/libdexfile" "$work/generated/dexfile-operators.cc" \
-    dex/dex_file.h dex/dex_file_layout.h dex/dex_instruction.h dex/dex_instruction_utils.h dex/invoke_type.h
-patch -f -F 0 -p1 -d "$source_dir/system/libbase" -i "$root/native/const-properties-comparator.patch"
+    "${dex_headers[@]}" dex/dex_instruction.h dex/dex_instruction_utils.h dex/invoke_type.h
+if [[ $version == 36.0.0 ]]; then
+    patch -f -F 0 -p1 -d "$source_dir/system/libbase" -i "$root/native/const-properties-comparator.patch"
+fi
 if [[ $HOST_OS == macos ]]; then
     patch -f -F 0 -p1 -d "$source_dir/system/tools/aidl" -i "$root/native/aidl-macos-format.patch"
 elif [[ $HOST_OS == windows ]]; then
@@ -158,6 +179,7 @@ fi
 cmake_flags+=(
     -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_C_COMPILER=$cc" "-DCMAKE_CXX_COMPILER=$cxx"
     -DCMAKE_CXX_FLAGS_RELEASE='-O2 -DNDEBUG'
+    "-DBUILD_TOOLS_VERSION=$version"
     "-DSOURCE_DIR=$cmake_source" "-DGENERATED_DIR=$cmake_generated" "-DJDK_DIR=$cmake_jdk"
 )
 if [[ $HOST_OS == macos ]]; then
@@ -206,7 +228,8 @@ else
     install -m 0644 /usr/share/doc/bison/COPYING "$licenses/bison"
     install -m 0644 /usr/share/doc/flex/COPYING "$licenses/flex"
 fi
-printf 'Pkg.UserSrc=false\nPkg.Revision=%s\n' "$version" > "$package/source.properties"
+sed "/^#/d; s/[$]{PLATFORM_SDK_VERSION}/${version%%.*}/" \
+    "$root/out/inputs/source/$version/build_tools_source.prop_template" > "$package/source.properties"
 "$python" scripts/package.py "$work" "$work/$name.zip"
 mv -- "$work/$name.zip" "$root/out/dist/$name.zip"
 printf '%s\n' "$root/out/dist/$name.zip"

@@ -1,9 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
-project(android16_build_tools LANGUAGES C CXX)
+project(android_build_tools LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+string(REGEX MATCH "^[0-9]+" PLATFORM_SDK_VERSION "${BUILD_TOOLS_VERSION}")
 
 include(native-sources.cmake)
 include(legacy-sources.cmake)
@@ -85,6 +86,7 @@ if(WIN32)
 endif()
 
 add_library(androidfw STATIC ${ANDROIDFW})
+target_include_directories(androidfw PRIVATE "${GENERATED_DIR}")
 target_link_libraries(androidfw PUBLIC android_host_support PNG::PNG EXPAT::EXPAT)
 
 add_library(aapt_legacy STATIC ${AAPT_LEGACY})
@@ -188,7 +190,7 @@ set_target_properties(aidl PROPERTIES CXX_STANDARD 20)
 target_include_directories(aidl PRIVATE
     "${aidl_source}" "${aidl_source}/include" "${aidl_generated}" "${gtest_source}"
 )
-target_compile_definitions(aidl PRIVATE PLATFORM_SDK_VERSION=36)
+target_compile_definitions(aidl PRIVATE PLATFORM_SDK_VERSION=${PLATFORM_SDK_VERSION})
 target_link_options(aidl PRIVATE ${dead_strip})
 target_link_libraries(aidl PRIVATE android_host_support)
 

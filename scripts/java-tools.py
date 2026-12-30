@@ -76,25 +76,38 @@ def build_apksigner(source: Path, work: Path, package: Path) -> None:
     launcher.chmod(0o755)
 
 
-def build_lambda_stubs(source: Path, work: Path, package: Path) -> None:
+def build_lambda_stubs(source: Path, work: Path, package: Path, inputs: Path) -> None:
     classes = work / "lambda-classes"
     classes.mkdir()
     sources = sorted(source.rglob("*.java"))
-    # Libcore's stubs reference annotations from the host JDK while targeting Java 8.
+    # Libcore stubs import internal APIs from the host JDK while targeting Java 8.
     compile_java(
-        ["-encoding", "UTF-8", "-source", "8", "-target", "8", "-d", classes],
+        [
+            "-XDignore.symbol.file",
+            "-encoding",
+            "UTF-8",
+            "-source",
+            "8",
+            "-target",
+            "8",
+            "-d",
+            classes,
+        ],
         sources,
         work / "lambda-sources.txt",
     )
     # Ship the corresponding source with the Classpath-exception stubs.
     for path in sources:
         copyfile(path, classes / path.relative_to(source))
+    output = package / "core-lambda-stubs.jar"
+    jarjar = work / "source/external/jarjar"
+    raw = work / "lambda.jar" if jarjar.is_dir() else output
     subprocess.run(
         [
             "jar",
             "--create",
             "--file",
-            package / "core-lambda-stubs.jar",
+            raw,
             "--date",
             JAR_DATE,
             "-C",
@@ -103,6 +116,42 @@ def build_lambda_stubs(source: Path, work: Path, package: Path) -> None:
         ],
         check=True,
     )
+    if jarjar.is_dir():
+        # API 37 maps the hidden EnumDesc stub to java.lang.Enum$EnumDesc.
+        asm = [inputs / f"asm{part}-9.9.jar" for part in ("", "-commons", "-tree")]
+        tool = work / "jarjar-classes"
+        copytree(jarjar / "jarjar-resources", tool)
+        excluded = {"JarJarMojo.java", "JarJarTask.java", "AntJarProcessor.java"}
+        compile_java(
+            [
+                "--release",
+                "17",
+                "-encoding",
+                "UTF-8",
+                "-cp",
+                os.pathsep.join(map(str, asm)),
+                "-d",
+                tool,
+            ],
+            sorted(
+                path for path in jarjar.rglob("*.java") if path.name not in excluded
+            ),
+            work / "jarjar-sources.txt",
+        )
+        subprocess.run(
+            [
+                "java",
+                f"-Djava.io.tmpdir={work}",
+                "-cp",
+                os.pathsep.join(map(str, [tool, *asm])),
+                "com.tonicsystems.jarjar.Main",
+                "process",
+                inputs / "libcore-lambda-rules.txt",
+                raw,
+                output,
+            ],
+            check=True,
+        )
 
 
 def install_r8(release: Path, package: Path) -> None:
@@ -167,10 +216,10 @@ def install_r8(release: Path, package: Path) -> None:
 
 
 def main() -> None:
-    work, package = map(Path, sys.argv[1:])
+    work, package, inputs = map(Path, sys.argv[1:])
     source = work / "source"
     build_apksigner(source / "tools/apksig", work, package)
-    build_lambda_stubs(source / "libcore/ojluni/src/lambda/java", work, package)
+    build_lambda_stubs(source / "libcore/ojluni/src/lambda/java", work, package, inputs)
     install_r8(work / f"aosstudio-r8-{R8}", package)
 
 
